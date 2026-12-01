@@ -37,10 +37,15 @@ export function sql(query, database) {
     .trim()
 }
 
-export function createLocalDatabase(beforeMigration) {
+export function createEmptyLocalDatabase() {
   const database = `mtn_replay_${randomUUID().replaceAll('-', '_')}`
-  const listPath = `/tmp/${database}.list`
   sql(`create database ${database} template template0`, 'postgres')
+  return database
+}
+
+export function createLocalDatabase(beforeMigration) {
+  const database = createEmptyLocalDatabase()
+  const listPath = `/tmp/${database}.list`
   try {
     // Copy platform DDL only. Never copy rows or application schemas from the stack.
     const archive = docker([

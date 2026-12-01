@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process'
+import { disabledExternalProviders } from '../browser/disabled-external-providers.mjs'
 import { origin, status } from './auth-services.mjs'
 
 const app = spawn(
@@ -8,6 +9,7 @@ const app = spawn(
     stdio: 'inherit',
     env: {
       ...process.env,
+      ...disabledExternalProviders,
       AUTH_BROWSER_TEST: 'true',
       AUTH_RELEASE_ENV: 'test',
       VERCEL_ENV: 'preview',

@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test'
+import { disabledExternalProviders } from './tests/browser/disabled-external-providers.mjs'
 
 export default defineConfig({
   testDir: './tests/browser',
@@ -25,6 +26,7 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 120000,
       env: {
+        ...disabledExternalProviders,
         AUTH_BROWSER_TEST: 'true',
         NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54399',
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: 'isolated-browser-test-key',

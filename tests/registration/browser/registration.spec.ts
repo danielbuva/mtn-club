@@ -1,25 +1,14 @@
-import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import {
-  type BrowserContext,
-  expect,
-  type Locator,
-  test,
-} from '@playwright/test'
-import { createServerClient } from '@supabase/ssr'
+import { expect, type Locator, test } from '@playwright/test'
 import { z } from 'zod'
 import {
   createUnlvWaiver,
   unlvWaiverSource,
 } from '../../../lib/registration/unlv-waiver'
-import {
-  admin,
-  captchaToken,
-  password,
-  status,
-} from '../../integration/auth-services.mjs'
+import { admin, password } from '../../integration/auth-services.mjs'
 
-const origin = `http://127.0.0.1:${process.env.REGISTRATION_TEST_PORT ?? '3140'}`
+import { signIn, sql } from './fixtures'
+
 const users: string[] = []
 const trips: string[] = []
 let owner: { id: string; email: string }
@@ -34,26 +23,6 @@ const realWaiver = createUnlvWaiver(
   'Uneven terrain, falls, heat exposure, dehydration, and injuries during hiking.',
 )
 const sqlLiteral = (value: string) => `'${value.replaceAll("'", "''")}'`
-function sql(query: string) {
-  return execFileSync(
-    'docker',
-    [
-      'exec',
-      '-i',
-      'supabase_db_mtn-handoff-integration',
-      'psql',
-      '-U',
-      'supabase_admin',
-      '-d',
-      'postgres',
-      '-X',
-      '-qAt',
-      '-v',
-      'ON_ERROR_STOP=1',
-    ],
-    { input: query, encoding: 'utf8' },
-  ).trim()
-}
 async function account() {
   const email = `registration-${randomUUID()}@example.test`
   const result = await admin.auth.admin.createUser({
@@ -65,46 +34,6 @@ async function account() {
     throw new Error('Local test account could not be created')
   users.push(result.data.user.id)
   return { id: result.data.user.id, email }
-}
-async function signIn(context: BrowserContext, user: { email: string }) {
-  const client = createServerClient(status.API_URL, status.ANON_KEY, {
-    cookies: {
-      getAll: async () =>
-        (await context.cookies()).map(cookie => ({
-          name: cookie.name,
-          value: cookie.value,
-        })),
-      setAll: async cookies => {
-        await context.addCookies(
-          cookies.map(cookie => ({
-            name: cookie.name,
-            value: cookie.value,
-            url: origin,
-            sameSite: 'Lax',
-          })),
-        )
-      },
-    },
-  })
-  const result = await client.auth.signInWithPassword({
-    email: user.email,
-    password,
-    options: { captchaToken },
-  })
-  if (result.error) throw result.error
-  // Auth and REST are separate local containers; wait until both accept the fresh token.
-  await expect
-    .poll(
-      async () => {
-        const response = await client
-          .from('profiles')
-          .select('user_id')
-          .limit(1)
-        return response.error === null
-      },
-      { timeout: 15000 },
-    )
-    .toBe(true)
 }
 test.beforeAll(async () => {
   owner = await account()

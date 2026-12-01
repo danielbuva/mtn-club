@@ -11,11 +11,15 @@ if (process.env.STRIPE_LIVE_MODE === 'true') {
   throw new Error('Sandbox test refused to run with STRIPE_LIVE_MODE=true')
 }
 
-const stripe = new Stripe(requireValue('STRIPE_SECRET_KEY'), {
+const sandboxKey = requireValue('STRIPE_SANDBOX_SECRET_KEY')
+if (!/^(?:sk|rk)_test_/.test(sandboxKey)) {
+  throw new Error('The sandbox requires a Stripe test-mode server key.')
+}
+const stripe = new Stripe(sandboxKey, {
   apiVersion: '2025-09-30.clover',
   maxNetworkRetries: 2,
 })
-const priceId = requireValue('STRIPE_MEMBERSHIP_PRICE_ID')
+const priceId = requireValue('STRIPE_SANDBOX_MEMBERSHIP_PRICE_ID')
 let sessionId = null
 
 try {
@@ -31,8 +35,8 @@ try {
     mode: 'payment',
     line_items: [{ price: priceId, quantity: 1 }],
     client_reference_id: 'codex-sandbox-configuration-test',
-    success_url: 'https://unlvmountainclub.com/membership?checkout=success',
-    cancel_url: 'https://unlvmountainclub.com/membership?checkout=canceled',
+    success_url: 'https://example.com/membership?checkout=success',
+    cancel_url: 'https://example.com/membership?checkout=canceled',
     metadata: { purpose: 'sandbox_configuration_test' },
     expires_at: Math.floor(Date.now() / 1000) + 30 * 60,
   })
@@ -59,7 +63,6 @@ try {
   console.log(
     JSON.stringify({
       result: 'stripe sandbox configuration passed',
-      sessionId: session.id,
       status: expired.status,
     }),
   )
