@@ -4,6 +4,8 @@ Follow a trip from the organizer’s desk to a participant’s phone. The first 
 
 [Download the walkthrough for offline viewing](https://github.com/danielbuva/mtn-club/raw/refs/heads/reviewer-walkthrough/walkthrough.html)
 
+[Open the hosted walkthrough, architecture diagram and registration state machine](https://danielvaldecantos.com/mountain-club.html)
+
 ## Plan an outing
 
 An organizer starts with a title, activities and whether this is an official club trip. Later steps collect the time zone, meeting place, risks, capacity and registration window. At review, the organizer can jump straight back to the section that needs a correction. “Sunrise at Calico Tanks” is the fixed example in the form preview.
