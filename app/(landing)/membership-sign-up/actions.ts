@@ -96,11 +96,8 @@ export async function submitMembershipSignUp(
   let admin: ReturnType<typeof createAdminClient>
   try {
     admin = createAdminClient()
-  } catch (error: unknown) {
-    console.error(
-      'Membership sign-up is missing its server configuration:',
-      error,
-    )
+  } catch {
+    console.error('Membership sign-up server configuration unavailable.')
     return failure(
       'Membership sign-up is temporarily unavailable. Please try again later.',
     )
@@ -179,7 +176,7 @@ export async function submitMembershipSignUp(
     p_mailing_list_opt_in: mailingListOptIn,
   })
   if (signupError) {
-    console.error('Membership sign-up persistence failed:', signupError)
+    console.error('Membership sign-up persistence failed.')
     return failure(
       'Your account is safe, but your application could not be saved. Please try submitting again. If this continues, contact club support.',
     )
