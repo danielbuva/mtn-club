@@ -312,14 +312,5 @@ revoke all on function
   registration_private.reschedule_worker_wakes()
 from public, anon, authenticated, service_role;
 
--- Existing environments can switch over in the same transaction as the triggers.
-do $migration$
-begin
-  if to_regclass('cron.job') is not null then
-    perform cron.unschedule(jobid) from cron.job where jobname = 'registration-worker';
-  end if;
-end;
-$migration$;
-select registration_private.reschedule_worker_wakes();
-
+-- Keep the legacy polling job until the environment's configuration step.
 commit;
