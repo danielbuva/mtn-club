@@ -3,6 +3,8 @@
 Public community hub, trip calendar, gallery, and membership system for the
 UNLV Mountain Club.
 
+[Open the engineering walkthrough](https://danielvaldecantos.com/mountain-club.html) to follow a synthetic trip from planning through a waitlist offer and see how the database protects the last seat. No account required.
+
 ## What is here
 
 - Involvement-fair entry point at `/welcome`
