@@ -27,11 +27,12 @@ flowchart LR
     end
     subgraph supabase["Supabase"]
         database["Postgres"]
-        cron["Cron"]
+        cron["Scheduled retry or deadline"]
     end
     browser["Member browser"] -->|"Submit or retry"| action
     action <-->|"Member session, command and result"| database
-    cron -.->|"Invoke worker"| worker
+    database -.->|"Wake on queued work"| worker
+    cron -.->|"Wake when due"| worker
     worker -->|"Claim and record delivery"| database
     worker -.->|"Send eligible notice"| mail["Resend"]
 ```
