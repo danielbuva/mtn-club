@@ -1,7 +1,13 @@
+import type { Metadata } from 'next'
 import { FieldNote } from '@/components/editorial/field-note'
 import { MastheadEntry } from '@/components/team/masthead-entry'
 import { CLUB_EMAIL } from '@/lib/constants'
 import { createClient } from '@/lib/supabase/server'
+
+export const metadata: Metadata = {
+  title: 'Club Leadership | UNLV Mountain Club',
+  alternates: { canonical: '/team' },
+}
 
 const action =
   'inline-flex min-h-11 items-center justify-center border border-foreground px-5 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4'

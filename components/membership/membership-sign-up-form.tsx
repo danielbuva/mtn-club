@@ -42,7 +42,7 @@ export function MembershipSignUpForm({ email }: { email: string | null }) {
 
   useEffect(() => {
     if (state.error) errorRef.current?.focus()
-  }, [state.error])
+  }, [state])
 
   if (state.confirmationEmail) {
     return (
@@ -136,6 +136,9 @@ export function MembershipSignUpForm({ email }: { email: string | null }) {
 
           <form
             action={formAction}
+            // React resets uncontrolled inputs whenever an action returns.
+            // Success leaves this form; a validation error needs the answers.
+            onReset={event => event.preventDefault()}
             autoComplete="on"
             aria-describedby="membership-submission-process"
             data-membership-sign-up-form
@@ -250,7 +253,7 @@ export function MembershipSignUpForm({ email }: { email: string | null }) {
                   What gets you outside?
                 </legend>
                 <p className="text-sm text-[#211D18]/65">
-                  Choose all the activities that interest you.
+                  Choose at least one outdoor activity. You can select several.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
                   {MEMBERSHIP_INTEREST_OPTIONS.map(option => (

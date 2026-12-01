@@ -70,7 +70,7 @@ async function AdminAnalyticsPageContent({
     {
       label: 'Accounts',
       value: totals.accounts,
-      note: 'Current login identities',
+      note: 'Current accounts across all dates',
       icon: Users,
     },
     {
@@ -97,7 +97,7 @@ async function AdminAnalyticsPageContent({
     {
       label: 'Trips',
       value: totals.trips,
-      note: `${totals.publishedTrips} published`,
+      note: `${totals.publishedTrips} published · includes future dates`,
       icon: Mountain,
     },
     {

@@ -64,7 +64,7 @@ export function WelcomeDisclaimer() {
   return (
     <div
       id="disclaimer"
-      className="group relative left-1/2 z-0 mt-6 w-dvw -translate-x-1/2 translate-y-2.5 border-t border-[#211D18]/20 py-2 text-[#211D18]/60 [@media(max-height:720px)]:mt-4 [@media(max-height:720px)]:py-1"
+      className="group relative left-1/2 z-0 mt-6 w-dvw -translate-x-1/2 translate-y-2.5 border-t border-[#211D18]/20 py-2 text-[#211D18]/70 [@media(max-height:720px)]:mt-4 [@media(max-height:720px)]:py-1"
     >
       <button
         type="button"

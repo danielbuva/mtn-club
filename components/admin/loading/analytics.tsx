@@ -26,7 +26,11 @@ export function AnalyticsLoading() {
         className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
       >
         {[
-          { label: 'Accounts', note: 'Current login identities', icon: Users },
+          {
+            label: 'Accounts',
+            note: 'Current accounts across all dates',
+            icon: Users,
+          },
           {
             label: 'Applications',
             note: 'Submitted in this range',

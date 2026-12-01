@@ -61,6 +61,11 @@ test('no active notice leaves no homepage placeholder', async ({
   await request.get('http://127.0.0.1:54399/test/announcement?active=false')
   await page.goto('/')
   await expect(
+    page
+      .getByRole('main')
+      .getByRole('heading', { level: 1, name: 'UNLV Mountain Club' }),
+  ).toHaveCount(1)
+  await expect(
     page.getByRole('link', { name: 'Welcome →', exact: true }),
   ).toBeVisible()
   await expect(

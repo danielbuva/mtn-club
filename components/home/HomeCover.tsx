@@ -74,52 +74,58 @@ export default function HomeCover({
   const transitionDurationMs = 500
 
   return (
-    <div className="home-cover relative min-h-svh bg-[#211D18] text-[#F8F1DF] overflow-hidden select-none [--frame-padding:16px] md:[--frame-padding:24px]">
-      <div className="absolute inset-0 bg-[#211D18]" />
-      <HomeCoverClient
-        transitionDurationMs={transitionDurationMs}
-        initialIndex={initialIndex}
-      />
-      <Suspense fallback={null}>
-        <HomeEditionCard />
-      </Suspense>
-      {announcement}
-      <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/20 via-black/30 to-black/55" />
+    <div className="home-cover relative bg-[#211D18] text-[#F8F1DF] overflow-hidden select-none [--frame-padding:16px] md:[--frame-padding:24px]">
+      <main className="min-h-svh">
+        <h1 className="sr-only">UNLV Mountain Club</h1>
+        <div className="absolute inset-0 bg-[#211D18]" />
+        <HomeCoverClient
+          transitionDurationMs={transitionDurationMs}
+          initialIndex={initialIndex}
+        />
+        <Suspense fallback={null}>
+          <HomeEditionCard />
+        </Suspense>
+        <div className="pointer-events-none absolute inset-0 bg-linear-to-b from-black/20 via-black/30 to-black/55" />
 
-      <div
-        className="pointer-events-none absolute z-20"
-        style={coverFrameStyle}
-      >
-        <div className="pointer-events-none absolute inset-0 border border-[#FEF1D0] opacity-60" />
-        <div className="pointer-events-none absolute left-0 bottom-1 text-[10px] tracking-[0.2em] font-medium text-[#FEF1D0] opacity-40 [writing-mode:vertical-rl] rotate-180">
-          Founded 2020
-        </div>
-      </div>
-
-      <div
-        className="pointer-events-none absolute z-30"
-        style={coverFrameStyle}
-      >
         <div
-          data-home-wordmark
-          className="pointer-events-none absolute left-1/2 top-[42%] -translate-x-[56%] -translate-y-1/2 w-[min(86vw,320px)] sm:w-[min(86vw,360px)] md:w-[min(520px,40vw)] lg:top-6 lg:left-6 lg:translate-x-0 lg:translate-y-0 lg:w-[min(520px,40vw)]"
+          className="pointer-events-none absolute z-20"
+          style={coverFrameStyle}
         >
-          <span className="sr-only">UNLV Mountain Club</span>
-          <UNLVMountainClub viewBox="0 0 355 196" className="h-auto w-full" />
-        </div>
-
-        <div className="pointer-events-auto absolute right-1 bottom-5 md:right-6 md:bottom-6 font-brand select-auto">
-          <div className="relative text-right">
-            <nav
-              data-homecover-nav
-              aria-label="Primary"
-              className="relative space-y-3 sm:space-y-3 py-1"
-            >
-              {navigation}
-            </nav>
+          <div className="pointer-events-none absolute inset-0 border border-[#FEF1D0] opacity-60" />
+          <div className="pointer-events-none absolute left-0 bottom-1 text-[10px] tracking-[0.2em] font-medium text-[#FEF1D0] opacity-40 [writing-mode:vertical-rl] rotate-180">
+            Founded 2020
           </div>
         </div>
-      </div>
+
+        <div
+          className="pointer-events-none absolute z-30"
+          style={coverFrameStyle}
+        >
+          <div
+            data-home-wordmark
+            className="pointer-events-none absolute left-1/2 top-[42%] -translate-x-[56%] -translate-y-1/2 w-[min(86vw,320px)] sm:w-[min(86vw,360px)] md:w-[min(520px,40vw)] lg:top-6 lg:left-6 lg:translate-x-0 lg:translate-y-0 lg:w-[min(520px,40vw)]"
+          >
+            <UNLVMountainClub
+              aria-hidden="true"
+              viewBox="0 0 355 196"
+              className="h-auto w-full"
+            />
+          </div>
+
+          <div className="pointer-events-auto absolute right-1 bottom-5 md:right-6 md:bottom-6 font-brand select-auto">
+            <div className="relative text-right">
+              <nav
+                data-homecover-nav
+                aria-label="Primary"
+                className="relative space-y-3 sm:space-y-3 py-1"
+              >
+                {navigation}
+              </nav>
+            </div>
+          </div>
+        </div>
+      </main>
+      {announcement}
     </div>
   )
 }

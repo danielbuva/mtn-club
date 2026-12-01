@@ -11,6 +11,7 @@ import { getOfficialSchedule } from '@/lib/events/official-schedule'
 import { createPublicClient } from '@/lib/supabase/public'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/schedule' },
   title: 'Official Trip Schedule | UNLV Mountain Club',
   description:
     'See the UNLV Mountain Club weekly meetups and official trip schedule.',
