@@ -135,6 +135,8 @@ Only matching protected mailbox proof, or a Google/Discord identity with an expl
 
 ## Local development and automated tests
 
+Next’s development request logger prints the raw URL, and its Server Function logger can print arguments. The app disables argument logging and omits requests containing query strings, private workflow paths, and individual trip paths. Query-free public pages still produce method, status and timing lines. These settings apply to `next dev`. Hosting, proxy, and database logs need separate review. Use synthetic details in local rehearsals and share a route template and timestamp when reporting an incident. [Configuration](next.config.ts) · [Regression test](tests/dev-logging.test.mjs)
+
 Local Supabase now requires `SUPABASE_AUTH_CAPTCHA_SECRET` to start with CAPTCHA enabled. Use Cloudflare's documented test secret and matching test site key **only locally/in isolated previews**. Configure the frontend to the local Supabase URL/publishable key and local admin secret. Local emails are captured by Mailpit/Inbucket on port 54324; the committed templates are referenced by `supabase/config.toml`. Restart local Supabase after auth configuration changes. Never point test scripts at production.
 
 ```sh

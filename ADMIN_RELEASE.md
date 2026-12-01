@@ -1,5 +1,7 @@
 # Part One release verification
 
+The entry below records one historical release. For current checks and recovery, use the [operations runbook](RUNBOOK.md#3-deployments-and-environments) and [local database acceptance guide](tests/integration/README.md). The current smoke check is independent of officer identities, the calendar term and gallery size.
+
 ## September 3, 2026 — admin loading polish
 
 The admin loading work preserves the authenticated shell, shares static copy
