@@ -102,6 +102,7 @@ export async function createAccount() {
   return remember(user)
 }
 
+/** @param {string} email @param {string | RegExp} subject */
 export async function messageFor(email, subject) {
   for (let attempt = 0; attempt < 30; attempt++) {
     const response = await fetch(`${mail}/api/v1/messages`)
@@ -109,7 +110,10 @@ export async function messageFor(email, subject) {
     const { messages } = await response.json()
     const match = messages.find(
       item =>
-        item.Subject === subject && item.To.some(to => to.Address === email),
+        (typeof subject === 'string'
+          ? item.Subject === subject
+          : subject.test(item.Subject)) &&
+        item.To.some(to => to.Address === email),
     )
     if (match) return (await fetch(`${mail}/api/v1/message/${match.ID}`)).json()
     await delay(100)

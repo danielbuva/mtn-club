@@ -113,7 +113,7 @@ export function MembershipAccountFields({
           {providerError}
         </div>
       ) : null}
-      <div className="flex items-center gap-4 text-xs text-[#211D18]/55">
+      <div className="flex items-center gap-4 text-xs text-[#211D18]/70">
         <span className="h-px flex-1 bg-[#211D18]/20" />
         or create an account with email
         <span className="h-px flex-1 bg-[#211D18]/20" />

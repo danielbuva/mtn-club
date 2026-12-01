@@ -1,3 +1,4 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { TripsList } from '@/components/trips/TripsList'
@@ -14,6 +15,10 @@ import { createClient } from '@/lib/supabase/server'
 import { toTripListItem } from '@/lib/trips/list-item'
 import { fetchTripListPage, parseTripListParams } from '@/lib/trips/list-query'
 import type { TripListItem } from '@/lib/trips/types'
+
+export const metadata: Metadata = {
+  title: 'Trips and Events | UNLV Mountain Club',
+}
 
 type TripsPageProps = {
   searchParams: Promise<Record<string, string | string[] | undefined>>

@@ -16,34 +16,64 @@ export function CoverRotation({
   const transitionStyle: CSSProperties & { '--cover-duration': string } = {
     '--cover-duration': `${transitionDurationMs}ms`,
   }
-  const [coverIndex, setCoverIndex] = useState(initialIndex)
-  const index = ((coverIndex % covers.length) + covers.length) % covers.length
+  const first = ((initialIndex % covers.length) + covers.length) % covers.length
+  const [rotation, setRotation] = useState<{
+    requested: number
+    visible: number
+    loaded: number[]
+  }>({ requested: first, visible: first, loaded: [] })
   const isMd = useIsMd()
   const changeCover = (direction: number) => {
-    setCoverIndex(
-      current => (current + direction + covers.length) % covers.length,
-    )
+    setRotation(current => {
+      const requested =
+        (current.requested + direction + covers.length) % covers.length
+      const visible = current.loaded.includes(requested)
+        ? requested
+        : current.visible
+      return { ...current, requested, visible }
+    })
+  }
+
+  const coverLoaded = (index: number) => {
+    setRotation(current => {
+      if (current.loaded.includes(index)) return current
+      return {
+        ...current,
+        visible: current.requested === index ? index : current.visible,
+        loaded: [...current.loaded, index],
+      }
+    })
   }
 
   return (
     <>
-      {covers.map((edition, editionIndex) => (
-        <div
-          key={edition.src.src}
-          aria-hidden={editionIndex !== index}
-          className={cn(
-            'pointer-events-none absolute inset-0 overflow-hidden motion-safe:transition-opacity motion-safe:duration-[var(--cover-duration)]',
-            editionIndex === index ? 'opacity-100' : 'opacity-0',
-          )}
-          style={transitionStyle}
-        >
-          <CoverBackground
-            cover={edition}
-            priority={editionIndex === initialIndex}
-            isMd={isMd}
-          />
-        </div>
-      ))}
+      {covers.map((edition, editionIndex) => {
+        if (
+          editionIndex !== rotation.requested &&
+          editionIndex !== rotation.visible &&
+          !rotation.loaded.includes(editionIndex)
+        )
+          return null
+        const visible = editionIndex === rotation.visible
+        return (
+          <div
+            key={edition.src.src}
+            aria-hidden={!visible}
+            className={cn(
+              'pointer-events-none absolute inset-0 overflow-hidden motion-safe:transition-opacity motion-safe:duration-[var(--cover-duration)]',
+              visible ? 'opacity-100' : 'opacity-0',
+            )}
+            style={transitionStyle}
+          >
+            <CoverBackground
+              cover={edition}
+              preload={editionIndex === first}
+              onLoad={() => coverLoaded(editionIndex)}
+              isMd={isMd}
+            />
+          </div>
+        )
+      })}
       <div
         aria-hidden="true"
         className="absolute inset-0 z-20"
@@ -58,7 +88,7 @@ export function CoverRotation({
         style={coverFrameStyle}
       >
         <CoverPager
-          index={index}
+          index={rotation.requested}
           count={covers.length}
           previous={() => changeCover(-1)}
           next={() => changeCover(1)}

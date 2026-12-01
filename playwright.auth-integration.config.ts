@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
+  outputDir: 'test-results/auth',
   testDir: './tests/integration/browser',
   workers: 1,
   fullyParallel: false,

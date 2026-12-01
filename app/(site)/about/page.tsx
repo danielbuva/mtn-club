@@ -1,9 +1,15 @@
 import { ArrowRight } from 'lucide-react'
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { activities, steps, values } from '@/components/about/content'
 import { AboutPhoto, SectionHeading } from '@/components/about/feature-parts'
 import { MemberCTA } from '@/components/member-cta'
 import { aboutPhotos } from '@/lib/gallery/about-photos'
+
+export const metadata: Metadata = {
+  title: 'About the Club | UNLV Mountain Club',
+  alternates: { canonical: '/about' },
+}
 
 export default function AboutPage() {
   return (

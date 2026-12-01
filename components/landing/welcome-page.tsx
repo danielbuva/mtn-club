@@ -143,7 +143,7 @@ export function WelcomePage() {
                 <ViewerMembershipLink />
               </Suspense>
             </div>
-            <p className="mt-3 max-w-lg text-xs leading-5 text-[#211D18]/62 sm:text-sm [@media(max-height:720px)]:mt-2 [@media(max-height:720px)]:text-[11px] [@media(max-height:720px)]:leading-4">
+            <p className="mt-3 max-w-lg text-xs leading-5 text-[#211D18]/70 sm:text-sm [@media(max-height:720px)]:mt-2 [@media(max-height:720px)]:text-[11px] [@media(max-height:720px)]:leading-4">
               Open community invitations and weekly meets are free. Member-only
               invitations are included with annual membership.
             </p>

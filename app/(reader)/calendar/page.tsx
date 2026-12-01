@@ -1,4 +1,9 @@
+import type { Metadata } from 'next'
 import { CalendarPageContent } from './CalendarPageContent'
+
+export const metadata: Metadata = {
+  title: 'Event Calendar | UNLV Mountain Club',
+}
 
 export default async function CalendarPage({
   searchParams,

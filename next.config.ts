@@ -19,6 +19,17 @@ const supabaseHostname = process.env.NEXT_PUBLIC_SUPABASE_URL
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  logging: {
+    // Action arguments can include verification codes and private form answers.
+    serverFunctions: false,
+    incomingRequests: {
+      ignore: [
+        /\?/, // Next logs the entire request URL, including arbitrary query values.
+        /^\/(?:admin|api|auth|guardian|profile)(?:\/|$)/i,
+        /^\/trips\/[^/]+/i, // Individual trips and rosters can be private.
+      ],
+    },
+  },
   // Preserve the existing Cache Components behavior during the 16.4 upgrade.
   partialPrefetching: false,
   allowedDevOrigins: ['mtnclub.local'],

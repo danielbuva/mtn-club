@@ -25,10 +25,10 @@
     "test:auth:browser": "playwright test",
     "test:auth:services": "node --test --test-concurrency=1 tests/integration/*.test.mjs",
     "test:auth:integration": "playwright test --config playwright.auth-integration.config.ts",
-    "test:admin:production": "node --env-file=.env.local scripts/check-admin-production.mjs",
+    "test:admin:production": "node --env-file=.env.local scripts/check-admin-readiness.mjs",
     "supabase:check-link": "node --env-file=.env.local scripts/check-supabase-link.mjs",
-    "test:membership:sandbox": "node --env-file=.env.local scripts/test-membership-applications.mjs",
-    "test:stripe:sandbox": "node --env-file=.env.local scripts/test-stripe-sandbox.mjs",
+    "test:membership:sandbox": "node --test tests/integration/membership-access.test.mjs",
+    "test:stripe:sandbox": "node --env-file-if-exists=.env.stripe-sandbox.local scripts/test-stripe-sandbox.mjs",
     "prepare": "node scripts/install-git-hooks.mjs",
     "test:db:replay": "node scripts/check-database-replay.mjs",
     "test:registration:db": "node --test --test-concurrency=1 tests/registration/database.test.mjs",
@@ -112,6 +112,6 @@
     "typescript": "^5"
   },
   "engines": {
-    "node": ">=22"
+    "node": "^22.18.0 || >=23.6.0"
   }
 }

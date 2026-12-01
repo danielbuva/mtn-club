@@ -3,6 +3,7 @@ import { startHereSections } from '@/app/(reader)/guides/guide-content'
 import { GuideShell } from '@/components/guides/GuideShell'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/learn-more' },
   title: 'Learn More | UNLV Mountain Club',
   description:
     'Learn what UNLV Mountain Club does, how trips work, and how to get involved.',

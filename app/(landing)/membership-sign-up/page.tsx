@@ -7,6 +7,7 @@ import { getViewer } from '@/lib/auth/viewer'
 import { getMembershipAccount } from '@/lib/memberships/account'
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/membership-sign-up' },
   title: 'Membership Sign Up | UNLV Mountain Club',
   description:
     'Create a UNLV Mountain Club account and submit the membership form.',

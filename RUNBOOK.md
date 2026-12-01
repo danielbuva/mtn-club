@@ -10,10 +10,12 @@ This document contains no secrets. Credentials, recovery codes, banking details,
 4. [Public fair release](#4-public-fair-release)
 5. [Supabase changes](#5-supabase-changes)
 6. [Gallery operations](#6-gallery-operations)
-7. [Membership release gate](#7-membership-release-gate)
+7. [Future Stripe release gate](#7-future-stripe-release-gate)
 8. [Membership operations](#8-membership-operations)
 9. [Incident response](#9-incident-response)
 10. [Leadership transfer](#10-leadership-transfer)
+11. [Migration-backed releases and recovery](#migration-backed-releases-and-recovery)
+12. [Operational metrics](#operational-metrics)
 
 ## 1. System overview
 
@@ -44,7 +46,9 @@ Trip registration has a separate release gate: [RSVP runbook](RSVP_RUNBOOK.md). 
 
 Authentication has an additional required release gate: [Authentication runbook](AUTH_RUNBOOK.md). It covers SMTP sign-off, managed Turnstile, safe account linking, the confirmation-on security decision, informational verification, safe redirects, branded templates, and device testing. Deploy compatible handlers before enabling global CAPTCHA or changing recovery email templates.
 
-Production deploys from `main`; pull requests receive preview deployments. CI runs dependency installation with the lockfile, TypeScript, Biome, tests, and a production build.
+Production deploys from `main`. Before merging, check that both `verify` and `integration` passed for the proposed commit and that the matching Vercel preview works. The first job covers the build, types, formatting, unit tests and mocked auth browser tests. The second replays the database and exercises real local services and browsers. [CI workflow](.github/workflows/ci.yml)
+
+On December 1, 2026 GitHub reported `main` as unprotected. A successful CI run alone gives no assurance that merges or deployments wait for both checks. The repository owner can make those jobs required under Settings → Rules. After enabling a rule, verify it on a pull request before relying on it. The release officer can check the current setting with `gh api repos/danielbuva/mtn-club/branches/main --jq .protected`.
 
 Required public configuration:
 
@@ -141,9 +145,10 @@ For reconciliation, compare Stripe Events and Payments with `stripe_webhook_even
 
 ### Site unavailable
 
-1. Check the latest Vercel deployment and logs.
-2. Check Supabase and Vercel service status.
-3. Roll back the deployment if the incident started with a release.
+1. Record the affected journey, UTC interval and production deployment revision. Try a public page without signing in. Use the same route and device class in the isolated environment for account or registration reproduction.
+2. Filter Vercel Runtime Logs by environment, deployment, time and status. Check Supabase service status and Auth or Postgres errors in the same interval. A form can return an expected application error in an HTTP 200 response. For notification delays, inspect the last successful worker run, oldest pending job and failure categories in `/admin/registration`. [Vercel runtime logs](https://vercel.com/docs/logs/runtime) · [Registration recovery](RSVP_RUNBOOK.md#notification-behavior-and-recovery)
+3. Keep diagnosis in the private incident record. For a request failure rate, use the same environment, route group and interval for both counts. Divide server 5xx responses by total requests. Record missing totals as unavailable. Keep raw URLs, query strings, payloads, member details and provider logs out of public issues.
+4. If the release introduced the incident, restore a compatible app deployment and repeat the affected journey. Follow the database recovery procedure below for damaged data.
 
 ### Payments unhealthy
 
@@ -162,15 +167,36 @@ For reconciliation, compare Stripe Events and Payments with `stripe_webhook_even
 
 ## 10. Leadership transfer
 
-At officer turnover, promote replacements in GitHub, Vercel, Supabase, Stripe, the registrar, banking, and Bitwarden. Remove former officers, rotate shared credentials and API keys, verify payout ownership, test recovery, and update this runbook. The club must not depend on one person's account or device.
+The GitHub repository was public and owned by an individual account on December 1, 2026. The service table above records the intended club ownership. The outgoing maintainer and president should agree on a club-controlled GitHub organization, confirm two owners can recover it, and verify Vercel’s repository connection before authorizing a transfer.
 
+1. In the private vault, record the primary officer, backup officer and recovery method for each service in the table, plus Google and Discord OAuth, Resend and Turnstile. Include the actual registrar expiry date, renewal method and recovery mailbox. Incoming officers should sign in from their own accounts.
+2. Before an outgoing super admin leaves, they can open Admin → Accounts → the successor’s account and choose **Make Super Admin**. Each successor should sign in independently, open Accounts and confirm they can see the protected role controls. Have the technical maintainer locate production and preview separately in Vercel and Supabase. With the intended environment configured, run `pnpm supabase:check-link`, then `pnpm test:admin:production`. The second command uses count-only or zero-row reads and the build’s schema sentinel. It checks role assignments, one active club term, access to required tables and anonymous visibility. It flags open deletion jobs for private follow-up. An empty table can pass a visibility check; the isolated database suite tests permissions with populated fixtures.
+3. Locate the latest usable database recovery point, separate gallery-object backup and decryption material. Record the dates, retention, people able to restore them, and the date and elapsed time of the last successful rehearsal. If an item is unknown, assign an owner and date in the vault. The repository establishes schema replay; recovery coverage for the live club requires this private evidence.
+4. Ask the incoming maintainer to run the local integration suite and locate a previous compatible deployment. Complete the isolated recovery rehearsal below. Once the incoming officers confirm access, remove outgoing roles, transfer renewal and billing responsibility, and rotate shared credentials with their dependent integrations.
 
 ## Migration-backed releases and recovery
+
+For the repeatable local database drill, including the checked rows and permissions, see the [synthetic restore rehearsal](docs/quality/restore-rehearsal.md).
 
 1. In the isolated test stack, run the full [integration suite](tests/integration/README.md). Apply new migrations first in staging and run the matching preview. Review database advisors and smoke-test sign-in, membership review, guardian signing and withdrawal, and gallery publication/unpublication.
 2. For production, verify the linked project and Vercel target, record the current deployment SHA and backup timestamp in the club vault, then run `pnpm exec supabase db push --linked --dry-run`. Compare the list with the PR before applying. The handoff app build checks for the corresponding schema RPC before production deploys. Trigger a new deployment after applying the migrations if a build was already blocked.
 3. Check the registration heartbeat, Resend sender and webhooks, and the guardian receipt queue after deploy. Guardians receive a fresh copy link from profile → Guardian permission. If the worker secret rotates while a receipt is in flight, reissue the link after the delivery state settles. Review access to historical guardian-path analytics and remove retained data where supported. Reissue exposed open links as needed. Check cached delivery of previously public Storage URLs with a controlled fixture.
-4. For an app regression, roll back to the most recent app version compatible with the applied schema. For data damage, stop the affected writes and restore first into an isolated, access-controlled Supabase project. Use the provider's backup/PITR or the club's encrypted database backup. Restore Storage files from the separate media backup, then reconcile object keys against gallery metadata. Recreate project-level Auth and redirect settings, OAuth credentials, Vercel environment variables, Resend and Stripe webhooks, and Vault/Cron from club-owned access. Compare row counts, waiver and membership evidence, and storage checksums before switching traffic. Keep a record of the rehearsal and time to restore.
-5. Rehearse these steps with the incoming maintainer in staging. The president or infrastructure owner assigns a named primary and backup for GitHub, Vercel, Supabase, Google and Discord OAuth, Resend, Turnstile, DNS, dues, and the vault. Record account recovery and rotation procedures in the private vault and verify that each maintainer can use their own account.
+4. For an app regression, roll back to the most recent app version compatible with the applied schema. For data damage, stop the affected writes. First prepare an access-controlled restore target isolated from production ingress and outbound delivery, including database Cron/Vault jobs and webhooks. Restore there using test-only provider configuration and captured mail for rehearsal. Use the provider's backup/PITR or the club's encrypted database backup. Restore Storage files from the separate media backup, then reconcile object keys against gallery metadata. Recreate project-level Auth and redirect settings, OAuth credentials, Vercel environment variables, Resend and Stripe webhooks, and Vault/Cron from club-owned access. Compare row counts, waiver and membership evidence, and storage checksums before switching traffic. Keep a record of the rehearsal and time to restore.
+5. Rehearse with the incoming maintainer in the isolated environment. Record the rehearsal in the private transfer record.
 
-[Supabase backup scope and restore](https://supabase.com/docs/guides/platform/backups)
+Check a restored gallery object against its saved checksum and confirm the private bucket still enforces visibility. Record the source recovery point, last restored transaction time and elapsed recovery time in the vault. The club can use those observations to choose a tolerable data-loss window and downtime. Supabase database backups contain Storage metadata; object contents need their own copy. [Supabase backup scope and restore](https://supabase.com/docs/guides/platform/backups)
+
+## Operational metrics
+
+An officer with `analytics.read` can use the counters in `/admin/analytics` without exporting member records. Record the observation date, selected range and visibility scope with each figure. The date filters have a lower bound. The term uses its start date when an active term exists, and the 30- and 90-day options use a rolling start.
+
+| Officer question | Measure and scope |
+| --- | --- |
+| How many accounts exist? | **Accounts** counts current Auth users once each across all dates. A person who links multiple sign-in providers still has one account. |
+| How many members have active access? | **Active members** counts distinct unrestricted accounts with a currently valid entitlement or access override. **Payment-backed** counts the subset with a current paid entitlement. Provisional access is excluded. |
+| How many applications and dues payments were recorded? | **Applications** counts application records by creation date. **Confirmed dues** counts Zelle records currently marked confirmed, by review date. Its dollar figure sums their recorded amounts. |
+| How many trips appear on the schedule? | **Trips** counts visible trip records by scheduled start, including future trips and all lifecycle states. The lifecycle breakdown separates published, canceled and archived trips. A published trip is evidence of scheduling; attendance requires separate evidence. |
+| How many seats are confirmed? | **Going** on an authorized trip roster is the current confirmed seat count for that trip. Offers, waitlist places and unfinished forms have separate counts. These snapshots cannot establish lifetime registrations or unique participants across trips. |
+| How much work did officers record? | The activity history’s **matching entries** counts audit entries for the chosen action and UTC dates. One workflow can create multiple entries. The overview’s pending actions are current queue items. |
+
+For public use, obtain officer approval for a dated, club-wide figure. Copy only the agreed total and definition. Keep rosters, activity-history rows, officer names, financial details and small subgroup breakdowns in the private dashboard. No production member totals or error rates were collected for this review. [Aggregate query](supabase/migrations/20261105130001_reconcile_security_fixes.sql) · [Membership definitions](supabase/migrations/20261105090001_admin_aggregate_reads.sql) · [Authorization and scale fixtures](tests/admin-aggregates.sql)

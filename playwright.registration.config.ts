@@ -2,6 +2,7 @@ import { defineConfig, devices } from '@playwright/test'
 
 const port = process.env.REGISTRATION_TEST_PORT ?? '3140'
 export default defineConfig({
+  outputDir: 'test-results/registration',
   testDir: './tests/registration/browser',
   workers: 1,
   fullyParallel: false,

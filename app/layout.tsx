@@ -18,9 +18,6 @@ export const metadata: Metadata = {
   title: 'UNLV Mountain Club',
   description:
     'The official website of the UNLV Mountain Club, dedicated to outdoor adventures and community building.',
-  alternates: {
-    canonical: '/',
-  },
 }
 
 export const viewport: Viewport = {

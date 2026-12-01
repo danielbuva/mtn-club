@@ -1,6 +1,7 @@
 import { defineConfig, devices } from '@playwright/test'
 
 export default defineConfig({
+  outputDir: 'test-results/forms',
   testDir: './tests/forms',
   workers: 1,
   timeout: 60000,

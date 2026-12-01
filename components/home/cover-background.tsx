@@ -3,11 +3,13 @@ import type { Cover } from '@/components/home/covers'
 
 export function CoverBackground({
   cover,
-  priority,
+  preload,
+  onLoad,
   isMd,
 }: {
   cover: Cover
-  priority: boolean
+  preload: boolean
+  onLoad: () => void
   isMd: boolean
 }) {
   return (
@@ -15,7 +17,8 @@ export function CoverBackground({
       src={cover.src}
       alt={cover.alt}
       fill
-      priority={priority}
+      preload={preload}
+      onLoad={onLoad}
       sizes="100vw"
       className="object-cover"
       style={{

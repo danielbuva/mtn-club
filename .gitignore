@@ -24,6 +24,9 @@
 # production
 /build
 
+# local scratch exports
+/.tmp/
+
 # misc
 .DS_Store
 *.pem
