@@ -51,6 +51,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm setup:integration
+      - name: Verify registration worker wakes on the local sandbox
+        run: docker exec -i supabase_db_mtn-handoff-integration psql -X -q -U supabase_admin -d postgres -v ON_ERROR_STOP=1 < tests/registration-worker-wakes.sql
       - run: pnpm db:types --check
       - run: pnpm test:db:replay
       - run: pnpm test:registration:db

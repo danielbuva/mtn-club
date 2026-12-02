@@ -61,6 +61,8 @@ export function createLocalDatabase(beforeMigration) {
       '--exclude-schema=trip_write_private',
       '--exclude-schema=mtn_integration',
       '--exclude-schema=supabase_migrations',
+      '--exclude-schema=cron',
+      '--exclude-schema=net',
     ])
     const list = docker(['pg_restore', '--list'], archive).toString()
     // Application-owned triggers on platform tables are recreated by our migrations.
@@ -77,6 +79,10 @@ export function createLocalDatabase(beforeMigration) {
       .split('\n')
       .filter(
         line =>
+          !/ (?:EXTENSION -|COMMENT - EXTENSION) (?:pg_cron|pg_net) /.test(
+            line,
+          ) &&
+          !/ ACL (?:- SCHEMA )?(?:cron|net) /.test(line) &&
           !line.match(/ (?:POLICY|COMMENT) storage objects club_gallery_/) &&
           !triggers.some(
             trigger => trigger && line.includes(` TRIGGER ${trigger} `),
