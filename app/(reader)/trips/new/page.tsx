@@ -1,6 +1,7 @@
 import { Suspense } from 'react'
 import { NewTripLoading } from '@/components/admin/loading/new-trip'
 import { NewEventPage } from '@/components/events/new-event-page'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { getTripLeadershipOptions } from '@/lib/events/creation-options'
 import { createClient } from '@/lib/supabase/server'
 
@@ -10,9 +11,7 @@ async function TripsNewPageContent({
   searchParams?: Promise<{ type?: string; draft?: string }>
 }) {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getRequestUser()
 
   const resolvedSearchParams = searchParams ? await searchParams : undefined
   if (!user)

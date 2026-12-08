@@ -1,13 +1,12 @@
 import 'server-only'
 
+import { getRequestUser } from '@/lib/auth/request-user'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 
 export async function getTripLeadershipOptions() {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getRequestUser()
   const empty = { publicHostOptions: [], leaderOptions: [] }
   if (!user) return empty
   const { data: scope, error } = await supabase.rpc('admin_capability_scope', {

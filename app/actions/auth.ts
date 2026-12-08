@@ -2,7 +2,7 @@
 
 import { revalidatePath, revalidateTag } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { AUTH_CACHE_TAG, authUserTag } from '@/lib/auth/tags'
+import { authUserTag } from '@/lib/auth/tags'
 import { createClient } from '@/lib/supabase/server'
 
 export async function signOutAction(): Promise<void> {
@@ -12,7 +12,9 @@ export async function signOutAction(): Promise<void> {
 
   await supabase.auth.signOut()
 
-  revalidateTag(AUTH_CACHE_TAG, 'default')
+  // Shared caches hold only public data, so one person signing out must not
+  // purge them for everyone. Per-user entries are dropped below, and the
+  // revalidation in this action clears the browser's router cache.
   if (userId) {
     revalidateTag(authUserTag(userId), 'default')
   }

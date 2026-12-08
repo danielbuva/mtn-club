@@ -1,3 +1,5 @@
+import { cacheLife, cacheTag } from 'next/cache'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import { galleryImageUrl } from '@/lib/gallery/images'
 import { createPublicClient } from '@/lib/supabase/public'
 import type { Database } from '@/lib/supabase/types'
@@ -20,7 +22,20 @@ export type PublishedGalleryResult =
   | { status: 'ok'; photos: PublicGalleryPhoto[] }
   | { status: 'error' }
 
+/** Published photos, shared by every visitor until the gallery editor writes. */
 export async function fetchPublishedGalleryPhotos(): Promise<PublishedGalleryResult> {
+  'use cache'
+  cacheTag(PUBLIC_TAGS.gallery)
+  const result = await loadPublishedGalleryPhotos()
+  // The editor expires this tag immediately. Bound staleness for changes made
+  // outside the editor, such as a direct correction in Supabase.
+  if (result.status === 'ok')
+    cacheLife({ stale: 0, revalidate: 60, expire: 120 })
+  else cacheLife('seconds')
+  return result
+}
+
+async function loadPublishedGalleryPhotos(): Promise<PublishedGalleryResult> {
   try {
     const supabase = createPublicClient()
     const { data, error } = await supabase

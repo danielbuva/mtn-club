@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { requireAdminCapability } from '@/lib/admin/auth'
+import { expirePublicData } from '@/lib/cache/invalidate'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 const uuidSchema = z.string().uuid()
@@ -150,6 +152,7 @@ export async function saveRosterEntryAction(formData: FormData) {
     p_after_data: { role: roleKey, active: isActive },
     p_result: 'succeeded',
   })
+  expirePublicData(PUBLIC_TAGS.hosts)
   revalidatePath('/admin/leadership')
   revalidatePath('/team')
 }

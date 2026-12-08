@@ -2,6 +2,7 @@ import 'server-only'
 
 import { type AdminContext, getAdminContext } from '@/lib/admin/auth'
 import type { PageEditAccess } from '@/lib/admin/site-pages'
+import { getViewer } from '@/lib/auth/viewer'
 import { createClient } from '@/lib/supabase/server'
 
 /** What an admin's role lets them do in each page editor. */
@@ -51,14 +52,10 @@ export async function getLedTripIds(userId: string): Promise<string[]> {
 }
 
 export async function getViewerPageEditAccess(): Promise<ViewerPageEditAccess | null> {
-  const supabase = await createClient()
-  const { data, error } = await supabase.auth.getUser()
-  if (error || !data.user) return null
-  const admin = await supabase.rpc('has_admin_capability', {
-    p_uid: data.user.id,
-    p_capability_key: 'overview.read',
-  })
-  if (admin.error || !admin.data) return null
+  // The viewer summary already checks `overview.read` and is shared with the
+  // rest of the render, so members and visitors add no queries here.
+  const viewer = await getViewer()
+  if (!viewer.isAdmin) return null
   const context = await getAdminContext()
   if (!context) return null
   const access = pageEditAccess(context)

@@ -1,4 +1,4 @@
-import type { SupabaseClient } from '@supabase/supabase-js'
+import type { SupabaseClient, User } from '@supabase/supabase-js'
 import type { ProfileRow, ProfileUpdate } from '@/lib/profile/types'
 import type { Database, Json } from '@/lib/supabase/types'
 
@@ -31,36 +31,45 @@ const mergeProfileRows = (
   }
 }
 
+/**
+ * The signed-in user's profile. Pass the request's already-verified user to
+ * skip a second Auth round trip; without it the client verifies the session.
+ */
 export async function fetchProfile(
   client: SupabaseClient<Database>,
+  verifiedUser?: Pick<User, 'id' | 'email'> | null,
 ): Promise<ProfileLookup> {
-  const { data: authData, error: authError } = await client.auth.getUser()
-  if (authError) {
-    throw authError
+  let user = verifiedUser
+  if (user === undefined) {
+    const { data: authData, error: authError } = await client.auth.getUser()
+    if (authError) {
+      throw authError
+    }
+    user = authData.user
   }
 
-  if (!authData.user) {
+  if (!user) {
     return { userId: null, email: null, profile: null }
   }
 
-  const userId = authData.user.id
+  const userId = user.id
 
-  const { data: profileData, error: profileError } = await client
-    .from('profiles')
-    .select('*')
-    .eq('user_id', userId)
-    .maybeSingle()
+  const [
+    { data: profileData, error: profileError },
+    { data: privateData, error: privateError },
+  ] = await Promise.all([
+    client.from('profiles').select('*').eq('user_id', userId).maybeSingle(),
+    client
+      .from('profile_private')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle(),
+  ])
 
   if (profileError) {
     console.error('Error fetching profile:', profileError)
     throw profileError
   }
-
-  const { data: privateData, error: privateError } = await client
-    .from('profile_private')
-    .select('*')
-    .eq('user_id', userId)
-    .maybeSingle()
 
   if (privateError) {
     console.error('Error fetching profile private:', privateError)
@@ -69,7 +78,7 @@ export async function fetchProfile(
 
   return {
     userId,
-    email: authData.user.email ?? null,
+    email: user.email ?? null,
     profile: mergeProfileRows(profileData ?? null, privateData ?? null),
   }
 }

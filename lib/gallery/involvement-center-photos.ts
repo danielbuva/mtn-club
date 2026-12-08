@@ -14,8 +14,9 @@ const photo = (
   caption: null,
   taken_on: null,
   trip_id: null,
+  // The host is allowlisted in next.config, so the optimizer serves these at
+  // display size instead of sending the 1500px originals to phones.
   imageUrl: involvementImageUrl(documentId),
-  unoptimized: true,
 })
 
 export const involvementCenterGalleryPhotos: PublicGalleryPhoto[] = [

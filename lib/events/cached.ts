@@ -1,6 +1,6 @@
 import { endOfMonth, startOfMonth } from 'date-fns'
 import { cacheTag } from 'next/cache'
-import { AUTH_CACHE_TAG } from '@/lib/auth/tags'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import { eventToCalendarTrip } from '@/lib/events/mappers'
 import {
   fetchPastTripsInRangePublic,
@@ -18,7 +18,7 @@ export async function getHomeTripsCached({
   limit = 50,
 }: HomeTripsArgs): Promise<CalendarTrip[]> {
   'use cache'
-  cacheTag(AUTH_CACHE_TAG)
+  cacheTag(PUBLIC_TAGS.trips)
   const supabase = createPublicClient()
   const events = await fetchPastTripsPublic(supabase, { limit })
   return events.map(eventToCalendarTrip)
@@ -50,7 +50,7 @@ export async function getCalendarTripsCached({
   clubId,
 }: CalendarDataArgs): Promise<CalendarCachedData> {
   'use cache'
-  cacheTag(AUTH_CACHE_TAG)
+  cacheTag(PUBLIC_TAGS.trips)
   const supabase = createPublicClient()
   const monthDate = parseMonthString(month)
   const range = {

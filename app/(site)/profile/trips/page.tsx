@@ -5,14 +5,11 @@ import {
   RegistrationShell,
   RegistrationSkeleton,
 } from '@/components/registration/page-shell'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { getMyRegistrations } from '@/lib/registration/server'
-import { createClient } from '@/lib/supabase/server'
 
 async function MyTrips() {
-  const db = await createClient()
-  const {
-    data: { user },
-  } = await db.auth.getUser()
+  const user = await getRequestUser()
   if (!user) redirect('/auth/login?returnTo=%2Fprofile%2Ftrips')
   const trips = await getMyRegistrations()
   if (!trips.length)

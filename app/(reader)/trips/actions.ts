@@ -3,6 +3,8 @@
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { z } from 'zod'
+import { expirePublicData } from '@/lib/cache/invalidate'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import {
   isDifficultyTag,
   normalizeActivityTags,
@@ -172,6 +174,7 @@ export async function saveTripDetailEditsAction(formData: FormData) {
   })
   if (saveError) throw saveError
 
+  expirePublicData(PUBLIC_TAGS.trips)
   revalidatePath('/schedule')
   revalidatePath('/calendar')
   revalidatePath('/trips')

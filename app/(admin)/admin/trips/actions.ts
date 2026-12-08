@@ -4,6 +4,8 @@ import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
 import { requireAdminCapability } from '@/lib/admin/auth'
 import type { AdminCapability } from '@/lib/admin/constants'
+import { expirePublicData } from '@/lib/cache/invalidate'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import { createAdminClient } from '@/lib/supabase/admin'
 
 const tripIdSchema = z.string().uuid()
@@ -68,6 +70,7 @@ export async function setTripOfficialAction(formData: FormData) {
   )
   revalidatePath('/admin')
   revalidatePath('/admin/trips')
+  expirePublicData(PUBLIC_TAGS.trips)
   revalidatePath('/schedule')
   revalidatePath('/calendar')
   revalidatePath('/trips')
@@ -109,6 +112,7 @@ export async function changeTripLifecycleAction(formData: FormData) {
   )
   revalidatePath('/admin')
   revalidatePath('/admin/trips')
+  expirePublicData(PUBLIC_TAGS.trips)
   revalidatePath('/schedule')
   revalidatePath('/calendar')
   revalidatePath('/trips')
@@ -175,6 +179,7 @@ export async function purgeTestTripAction(formData: FormData) {
   )
   revalidatePath('/admin')
   revalidatePath('/admin/trips')
+  expirePublicData(PUBLIC_TAGS.trips)
   revalidatePath('/schedule')
   revalidatePath('/calendar')
   revalidatePath('/trips')

@@ -1,6 +1,6 @@
 import { ArrowUpRight, CircleCheck, UserPlus } from 'lucide-react'
 import { TrackLink } from '@/components/analytics/track-link'
-import { createClient } from '@/lib/supabase/server'
+import { getRequestUser } from '@/lib/auth/request-user'
 
 const optionClass = 'mt-4 flex min-h-28 items-center gap-4 border p-5'
 
@@ -18,10 +18,7 @@ export function JoinAccountOptionSkeleton() {
 }
 
 export async function JoinAccountOption() {
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getRequestUser()
 
   if (user) {
     return (

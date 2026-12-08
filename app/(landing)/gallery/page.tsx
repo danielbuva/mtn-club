@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { connection } from 'next/server'
 import { Suspense } from 'react'
 import {
   GalleryPage,
@@ -22,7 +21,6 @@ export const viewport: Viewport = {
 }
 
 async function PublishedGalleryPhotos() {
-  await connection()
   const result = await fetchPublishedGalleryPhotos()
   return result.status === 'ok' ? (
     <GalleryPhotoCollection photos={result.photos} />

@@ -7,6 +7,8 @@ import {
   type AnnouncementActionState,
   announcementSchema,
 } from '@/lib/announcements/schema'
+import { expirePublicData } from '@/lib/cache/invalidate'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import { createClient } from '@/lib/supabase/server'
 
 export async function saveAnnouncement(
@@ -44,6 +46,7 @@ export async function saveAnnouncement(
           ? 'That URL slug is already in use. Choose another.'
           : 'The announcement could not be saved. Check your access and try again.',
     }
+  expirePublicData(PUBLIC_TAGS.announcements)
   revalidatePath('/')
   revalidatePath('/announcements', 'layout')
   revalidatePath('/admin/announcements', 'layout')
@@ -67,6 +70,7 @@ export async function deleteAnnouncement(
     .single()
   if (error)
     return { error: 'The announcement could not be deleted. Try again.' }
+  expirePublicData(PUBLIC_TAGS.announcements)
   revalidatePath('/')
   revalidatePath('/announcements', 'layout')
   revalidatePath('/admin/announcements', 'layout')

@@ -1,8 +1,8 @@
 import type { Metadata } from 'next'
 import { FieldNote } from '@/components/editorial/field-note'
 import { MastheadEntry } from '@/components/team/masthead-entry'
+import { getActiveRoster } from '@/lib/clubs/roster'
 import { CLUB_EMAIL } from '@/lib/constants'
-import { createClient } from '@/lib/supabase/server'
 
 export const metadata: Metadata = {
   title: 'Club Leadership | UNLV Mountain Club',
@@ -13,13 +13,8 @@ const action =
   'inline-flex min-h-11 items-center justify-center border border-foreground px-5 py-3 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-4'
 
 export default async function TeamPage() {
-  const supabase = await createClient()
-  const leaders = await supabase
-    .from('club_hosts')
-    .select('id, public_name, club_title')
-    .eq('is_active', true)
-    .order('display_order')
-    .order('public_name')
+  const roster = await getActiveRoster()
+  const leaders = roster.ok ? roster.leaders : []
 
   return (
     <main className="public-page-top bg-background px-4 pb-16 text-foreground sm:px-6 md:pb-24">
@@ -41,15 +36,15 @@ export default async function TeamPage() {
           aria-label="Mountain Club leadership"
           className="pb-12 md:pb-20"
         >
-          {leaders.error ? (
+          {!roster.ok ? (
             <div className="border-b border-border py-10">
               <FieldNote label="Roster unavailable">
                 We could not load the leadership roster. Please try again soon.
               </FieldNote>
             </div>
-          ) : (leaders.data ?? []).length ? (
+          ) : leaders.length ? (
             <div className="grid md:grid-cols-2 lg:grid-cols-3">
-              {(leaders.data ?? []).map(leader => (
+              {leaders.map(leader => (
                 <MastheadEntry
                   key={leader.id}
                   name={leader.public_name}

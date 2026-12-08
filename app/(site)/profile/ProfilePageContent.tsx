@@ -1,16 +1,15 @@
 import { redirect } from 'next/navigation'
-import { connection } from 'next/server'
 import { ProfileFormClient } from '@/components/profile/profile-form-client'
 import { ProfilePageShell } from '@/components/profile/profile-page-shell'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { fetchProfile } from '@/lib/profile/queries'
 import { createClient } from '@/lib/supabase/server'
 
 export async function ProfilePageContent() {
-  connection()
-  const supabase = await createClient()
+  const [supabase, user] = await Promise.all([createClient(), getRequestUser()])
 
   try {
-    const result = await fetchProfile(supabase)
+    const result = await fetchProfile(supabase, user)
 
     if (!result.userId) {
       redirect('/auth/login?returnTo=/profile')

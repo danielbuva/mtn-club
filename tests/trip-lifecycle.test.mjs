@@ -56,11 +56,16 @@ function fixture(rows, error) {
   const { getOfficialSchedule } = compile(
     '../lib/events/official-schedule.ts',
     {
+      'next/cache': { cacheLife() {}, cacheTag() {} },
+      '@/lib/cache/public-tags': { PUBLIC_TAGS: {} },
       '@/lib/events/queries': queries,
       '@/lib/events/mappers': mappers,
+      '@/lib/supabase/public': { createPublicClient: () => client },
     },
   )
   const { getCalendarYearData } = compile('../lib/events/calendar.ts', {
+    'next/cache': { cacheLife() {}, cacheTag() {} },
+    '@/lib/cache/public-tags': { PUBLIC_TAGS: {} },
     'date-fns': {
       startOfYear: value => value,
       endOfYear: value => value,

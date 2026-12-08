@@ -63,24 +63,27 @@ export async function updateSession(request: NextRequest) {
 
   // IMPORTANT: If you remove getClaims() and you use server-side rendering
   // with the Supabase client, your users may be randomly logged out.
+  let signedIn = false
   try {
-    const { error } = await supabase.auth.getClaims()
+    const { data, error } = await supabase.auth.getClaims()
     if (error && isStaleAuthSessionError(error)) {
       clearStaleAuthCookies(request, supabaseResponse)
     }
+    signedIn = !error && Boolean(data?.claims.sub)
   } catch (error: unknown) {
     if (!isStaleAuthSessionError(error)) throw error
     clearStaleAuthCookies(request, supabaseResponse)
   }
 
+  // getClaims has already refreshed and verified the session token. This only
+  // decides whether to send a signed-out visitor to sign in before streaming;
+  // the page itself still verifies the user with Supabase Auth and the
+  // database enforces access, so a second Auth round trip here is redundant.
   if (
     (request.method === 'GET' || request.method === 'HEAD') &&
     requiresRegistrationSignIn(request.nextUrl.pathname)
   ) {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser()
-    if (!user) {
+    if (!signedIn) {
       const destination = request.nextUrl.clone()
       destination.pathname = '/auth/login'
       destination.search = ''

@@ -1,10 +1,10 @@
 import 'server-only'
 
 import { redirect } from 'next/navigation'
-import { connection } from 'next/server'
 import { cache } from 'react'
 import { z } from 'zod'
 import { ADMIN_CAPABILITIES, type AdminCapability } from '@/lib/admin/constants'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/supabase/types'
 
@@ -34,12 +34,10 @@ const readRoleNames = (value: unknown): string[] => {
 }
 
 const resolveAdminContext = cache(async (): Promise<AdminContextResult> => {
-  await connection()
-  const supabase = await createClient()
-  const { data: authData, error: authError } = await supabase.auth.getUser()
-  if (authError || !authData.user) return { status: 'unauthenticated' }
+  const user = await getRequestUser()
+  if (!user) return { status: 'unauthenticated' }
 
-  const user = authData.user
+  const supabase = await createClient()
   const [profileResult, superResult, assignmentsResult] = await Promise.all([
     supabase
       .from('profiles')

@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache'
 import { z } from 'zod'
+import { expirePublicData } from '@/lib/cache/invalidate'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import { normalizeActivityTags } from '@/lib/events/activity-tags'
 import { eventDateTimeToIso } from '@/lib/events/date-time'
 import {
@@ -361,6 +363,7 @@ export async function publishTripFormAction(payload: {
   )
   if (publishError) throw publishError
 
+  expirePublicData(PUBLIC_TAGS.trips)
   revalidatePath('/schedule')
   revalidatePath('/calendar')
   revalidatePath('/trips')

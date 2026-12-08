@@ -65,6 +65,9 @@ const nextConfig: NextConfig = {
   },
 
   images: {
+    // AVIF first: covers and photos are typically 20-40% smaller than WebP at
+    // the same quality. Each browser still receives a single variant.
+    formats: ['image/avif', 'image/webp'],
     remotePatterns: [
       {
         protocol: 'https',

@@ -7,6 +7,7 @@ import {
   TripOrganizerRoster,
   TripOrganizerRosterFallback,
 } from '@/components/trips/detail/trip-organizer-roster'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { fetchPublicHostsByTrip } from '@/lib/events/queries'
 import {
   legacyRsvpChoice,
@@ -50,44 +51,59 @@ const resolveDifficulty = (difficulty: string | null) => {
   return undefined
 }
 
+/** Resolve a promise without rejecting, so a later check decides what to throw. */
+const settle = <T,>(promise: Promise<T>) =>
+  promise.then(
+    value => ({ ok: true as const, value }),
+    (error: unknown) => ({ ok: false as const, error }),
+  )
+
+async function getLeaderProfile(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  tripId: string,
+) {
+  const leader = await supabase
+    .from('trip_leaders')
+    .select('user_id')
+    .eq('trip_id', tripId)
+    .limit(1)
+    .maybeSingle()
+  if (!leader.data?.user_id) return null
+  const profile = await supabase
+    .from('profiles')
+    .select('user_id,display_name,avatar_url')
+    .eq('user_id', leader.data.user_id)
+    .maybeSingle()
+  return profile.data
+}
+
 async function getTripDetail(tripId: string): Promise<TripDetail | null> {
   const supabase = await createClient()
 
-  const { data: trip, error: tripError } = await supabase
-    .from('trips')
-    .select('*')
-    .eq('id', tripId)
-    .maybeSingle()
+  // Every read below needs only the trip id from the URL, so they run in one
+  // round trip instead of waiting for the trip row first. A missing or hidden
+  // trip still returns null before any other result is used.
+  const [tripRes, privateRes, leaderProfile, registrationRes, hostsByTrip] =
+    await Promise.all([
+      supabase.from('trips').select('*').eq('id', tripId).maybeSingle(),
+      supabase
+        .from('trip_private')
+        .select(
+          'meetup_point,required_gear,recommended_gear,weather_notes,description_private',
+        )
+        .eq('trip_id', tripId)
+        .maybeSingle(),
+      getLeaderProfile(supabase, tripId),
+      settle(getRegistration(tripId)),
+      fetchPublicHostsByTrip(supabase, [tripId]),
+    ])
 
-  if (tripError || !trip) {
+  const trip = tripRes.data
+  if (tripRes.error || !trip) {
     return null
   }
-
-  const [privateRes, leaderRes, registration, hostsByTrip] = await Promise.all([
-    supabase
-      .from('trip_private')
-      .select(
-        'meetup_point,required_gear,recommended_gear,weather_notes,description_private',
-      )
-      .eq('trip_id', trip.id)
-      .maybeSingle(),
-    supabase
-      .from('trip_leaders')
-      .select('user_id')
-      .eq('trip_id', trip.id)
-      .limit(1)
-      .maybeSingle(),
-    getRegistration(trip.id),
-    fetchPublicHostsByTrip(supabase, [trip.id]),
-  ])
-
-  const leaderProfileRes = leaderRes.data?.user_id
-    ? await supabase
-        .from('profiles')
-        .select('user_id,display_name,avatar_url')
-        .eq('user_id', leaderRes.data.user_id)
-        .maybeSingle()
-    : { data: null, error: null }
+  if (!registrationRes.ok) throw registrationRes.error
+  const registration = registrationRes.value
 
   const rsvpCount = registration.confirmedCount
   const viewerRsvpStatus = legacyRsvpChoice(registration.state)
@@ -137,9 +153,8 @@ async function getTripDetail(tripId: string): Promise<TripDetail | null> {
     capacity: trip.capacity ?? undefined,
     rsvpCount,
     waitlistCount: registration.waitlistCount,
-    leaderName:
-      publicHostName ?? leaderProfileRes.data?.display_name ?? undefined,
-    leaderAvatarUrl: leaderProfileRes.data?.avatar_url ?? undefined,
+    leaderName: publicHostName ?? leaderProfile?.display_name ?? undefined,
+    leaderAvatarUrl: leaderProfile?.avatar_url ?? undefined,
     summary: trip.description_public ?? undefined,
     description:
       privateRes.data?.description_private ??
@@ -202,6 +217,36 @@ async function getTripAssignmentEditorData(tripId: string) {
   }
 }
 
+async function getViewerTripPermissions(
+  supabase: Awaited<ReturnType<typeof createClient>>,
+  tripId: string,
+) {
+  const user = await getRequestUser()
+  if (!user)
+    return {
+      user,
+      isMember: false,
+      canEditTrip: false,
+      canManageLifecycle: false,
+    }
+  const [membership, edit, lifecycle] = await Promise.all([
+    supabase.rpc('is_active_member', { p_uid: user.id }),
+    // Trip admins, or the member who created this unofficial trip.
+    supabase.rpc('can_manage_trip', { p_trip_id: tripId, p_uid: user.id }),
+    supabase.rpc('has_trip_admin_capability', {
+      p_uid: user.id,
+      p_capability_key: 'trips.delete',
+      p_trip_id: tripId,
+    }),
+  ])
+  return {
+    user,
+    isMember: Boolean(membership.data),
+    canEditTrip: edit.data ?? false,
+    canManageLifecycle: lifecycle.data ?? false,
+  }
+}
+
 export default async function TripDetailPage({
   params,
   searchParams,
@@ -228,74 +273,55 @@ export default async function TripDetailPage({
     redirect(`/trips/${data.id}`)
   }
 
-  const trip = await getTripDetail(tripId)
+  const supabase = await createClient()
+  // Permissions depend only on the viewer and the trip id, so they resolve
+  // alongside the trip instead of after it.
+  const [trip, { user, isMember, canEditTrip, canManageLifecycle }] =
+    await Promise.all([
+      getTripDetail(tripId),
+      getViewerTripPermissions(supabase, tripId),
+    ])
 
   if (!trip) {
     notFound()
   }
 
-  const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
-
-  const [membership, editPermission, lifecyclePermission] = user
-    ? await Promise.all([
-        supabase.rpc('is_active_member', { p_uid: user.id }),
-        // Trip admins, or the member who created this unofficial trip.
-        supabase.rpc('can_manage_trip', {
-          p_trip_id: trip.id,
-          p_uid: user.id,
-        }),
-        supabase.rpc('has_trip_admin_capability', {
-          p_uid: user.id,
-          p_capability_key: 'trips.delete',
-          p_trip_id: trip.id,
-        }),
-      ])
-    : [{ data: null }, { data: false }, { data: false }]
-
   const viewer = {
     isAuthenticated: Boolean(user),
-    isMember: Boolean(membership.data),
+    isMember,
   }
-  const canEditTrip = editPermission.data ?? false
   if (
     trip.lifecycleStatus === 'archived' &&
     !canEditTrip &&
-    !lifecyclePermission.data
+    !canManageLifecycle
   )
     notFound()
 
-  const assignmentScope = user
-    ? await supabase.rpc('admin_capability_scope', {
-        p_uid: user.id,
-        p_capability_key: 'trips.update',
-      })
-    : { data: null }
-  const canManageAssignments = assignmentScope.data === 'all'
-
-  const tagOptionsRes = canEditTrip
-    ? await supabase.from('trip_tag_options').select('tag').order('tag')
-    : { data: [] }
-
-  const availableActivityTags = (tagOptionsRes.data ?? []).map(row => row.tag)
-  const assignmentData = canManageAssignments
-    ? await getTripAssignmentEditorData(trip.id)
-    : null
   const editHref = `/trips/${trip.id}?edit=1`
 
-  if (isEditMode && canEditTrip) {
+  if (isEditMode && canEditTrip && user) {
+    // Editor-only data, loaded only when the editor is open.
+    const [assignmentScope, tagOptionsRes, registrationRoster] =
+      await Promise.all([
+        supabase.rpc('admin_capability_scope', {
+          p_uid: user.id,
+          p_capability_key: 'trips.update',
+        }),
+        supabase.from('trip_tag_options').select('tag').order('tag'),
+        trip.canManageRegistration ? getRoster(trip.id) : undefined,
+      ])
+    const assignmentData =
+      assignmentScope.data === 'all'
+        ? await getTripAssignmentEditorData(trip.id)
+        : null
     return (
       <TripDetailEditor
         trip={trip}
-        registrationRoster={
-          trip.canManageRegistration ? await getRoster(trip.id) : undefined
-        }
-        canManageLifecycle={lifecyclePermission.data ?? false}
+        registrationRoster={registrationRoster}
+        canManageLifecycle={canManageLifecycle}
         canCreateTags={assignmentScope.data != null}
         returnTo={returnTo}
-        availableActivityTags={availableActivityTags}
+        availableActivityTags={(tagOptionsRes.data ?? []).map(row => row.tag)}
         publicHostOptions={assignmentData?.publicHostOptions}
         leaderOptions={assignmentData?.leaderOptions}
         initialPublicHostIds={assignmentData?.initialPublicHostIds}

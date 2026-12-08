@@ -1,4 +1,5 @@
-import { connection } from 'next/server'
+import { cache } from 'react'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { createClient } from '@/lib/supabase/server'
 import type { Database } from '@/lib/supabase/types'
 
@@ -43,12 +44,13 @@ const buildFullName = (profile: ProfileSummaryRow | null): string | null => {
   return parts.join(' ')
 }
 
-export async function getViewer(): Promise<Viewer> {
-  connection()
-  const supabase = await createClient()
-
-  const { data: authData, error: authError } = await supabase.auth.getUser()
-  if (authError || !authData.user) {
+/**
+ * The current viewer's access summary. Cached per request: the root layout,
+ * route layouts, and pages all ask for it during one render.
+ */
+export const getViewer = cache(async (): Promise<Viewer> => {
+  const user = await getRequestUser()
+  if (!user) {
     return {
       isAuthenticated: false,
       isAdmin: false,
@@ -64,8 +66,7 @@ export async function getViewer(): Promise<Viewer> {
     }
   }
 
-  const user = authData.user
-
+  const supabase = await createClient()
   const [profileResult, membershipResult, accessResult, adminResult] =
     await Promise.all([
       supabase
@@ -138,4 +139,4 @@ export async function getViewer(): Promise<Viewer> {
         }
       : null,
   }
-}
+})
