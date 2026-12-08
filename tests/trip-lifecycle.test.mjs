@@ -64,6 +64,8 @@ function fixture(rows, error) {
     },
   )
   const { getCalendarYearData } = compile('../lib/events/calendar.ts', {
+    'next/cache': { cacheLife() {}, cacheTag() {} },
+    '@/lib/cache/public-tags': { PUBLIC_TAGS: {} },
     'date-fns': {
       startOfYear: value => value,
       endOfYear: value => value,
