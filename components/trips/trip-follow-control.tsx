@@ -1,11 +1,10 @@
 import { FollowTripButton } from '@/components/trips/follow-trip-button'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { createClient } from '@/lib/supabase/server'
 
 export async function TripFollowControl({ tripId }: { tripId: string }) {
   const db = await createClient()
-  const {
-    data: { user },
-  } = await db.auth.getUser()
+  const user = await getRequestUser()
   const result = user
     ? await db
         .from('trip_update_followers')

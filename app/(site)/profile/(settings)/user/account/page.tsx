@@ -6,6 +6,7 @@ import { MobileSettingsHeader } from '@/components/profile/settings/mobile-setti
 import { SettingsCard } from '@/components/profile/settings/settings-card'
 import { SettingsPageHeader } from '@/components/profile/settings/settings-page-header'
 import { SignInMethodsPanel } from '@/components/profile/settings/sign-in-methods-panel'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { connectedOAuthProviders } from '@/lib/auth/sign-in-methods'
 import { getEmailVerificationStatus } from '@/lib/auth/verification'
 import { getViewer } from '@/lib/auth/viewer'
@@ -18,9 +19,7 @@ async function AccountContent() {
   ])
   const isAdmin = viewer.isAdmin
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getRequestUser()
 
   const { data: ageDeclaration, error: ageError } = await supabase
     .from('account_age_declarations')

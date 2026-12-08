@@ -68,7 +68,10 @@ async function viewer({
     },
   }
   const dependencies = {
-    'next/server': { connection() {} },
+    react: { cache: fn => fn },
+    '@/lib/auth/request-user': {
+      getRequestUser: async () => (await client.auth.getUser()).data.user,
+    },
     '@/lib/supabase/server': { createClient: async () => client },
   }
   const exports = {}

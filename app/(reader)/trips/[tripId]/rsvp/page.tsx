@@ -7,6 +7,7 @@ import {
 import { RegistrationSkeleton } from '@/components/registration/page-shell'
 import { RegistrationForm } from '@/components/registration/registration-form'
 import { completeProfileHref, needsProfileName } from '@/lib/auth/profile-name'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { getRegistration } from '@/lib/registration/server'
 import { createClient } from '@/lib/supabase/server'
 
@@ -17,9 +18,7 @@ async function RegistrationContent({
 }) {
   const { tripId } = await params
   const db = await createClient()
-  const {
-    data: { user },
-  } = await db.auth.getUser()
+  const user = await getRequestUser()
   if (!user)
     redirect(
       `/auth/login?returnTo=${encodeURIComponent(`/trips/${tripId}/rsvp`)}`,

@@ -3,13 +3,12 @@ import { redirect } from 'next/navigation'
 import { TripDraftsList } from '@/components/events/trip-drafts-list'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { createClient } from '@/lib/supabase/server'
 
 export default async function TripDraftsPage() {
   const supabase = await createClient()
-  const {
-    data: { user },
-  } = await supabase.auth.getUser()
+  const user = await getRequestUser()
 
   if (!user) {
     redirect(`/auth/login?returnTo=${encodeURIComponent('/trips/drafts')}`)
