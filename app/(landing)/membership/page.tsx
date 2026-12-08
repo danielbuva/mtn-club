@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Suspense } from 'react'
 import { MembershipPage } from '@/components/membership/membership-page'
 import { MembershipPageSkeleton } from '@/components/membership/membership-page-skeleton'
+import { getRequestUser } from '@/lib/auth/request-user'
 import { getViewer } from '@/lib/auth/viewer'
 import { getMembershipAccount } from '@/lib/memberships/account'
 
@@ -22,10 +23,14 @@ async function MembershipContent({
 }: {
   searchParams: Promise<{ signedIn?: string }>
 }) {
-  const [viewer, params] = await Promise.all([getViewer(), searchParams])
-  const account = viewer.userId
-    ? await getMembershipAccount(viewer.userId)
-    : null
+  // The account and the viewer summary both need only the verified user, so
+  // they load together instead of one after the other.
+  const user = await getRequestUser()
+  const [viewer, account, params] = await Promise.all([
+    getViewer(),
+    user ? getMembershipAccount(user.id) : null,
+    searchParams,
+  ])
   return (
     <MembershipPage
       viewer={viewer}
