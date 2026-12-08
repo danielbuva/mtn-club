@@ -199,6 +199,9 @@ trips.forEach((trip, tripIndex) => {
     }
   }
 })
+// The member persona holds a few upcoming registrations for /profile/trips.
+for (const trip of trips.filter(t => t.dayOffset > 0).slice(1, 4))
+  rsvpRows.push(`('${trip.id}','${member.id}','going','confirmed',now())`)
 sql(`begin; set local session_replication_role=replica;
 insert into public.trip_rsvps(trip_id,user_id,status,registration_state,registered_at) values
 ${rsvpRows.join(',\n')} on conflict do nothing; commit;`)
