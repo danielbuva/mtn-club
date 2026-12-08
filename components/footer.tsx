@@ -1,4 +1,5 @@
 import { Instagram, Mail } from 'lucide-react'
+import { cacheLife } from 'next/cache'
 import Link from 'next/link'
 import { ClubBadge } from '@/components/brand/club-badge'
 import { ClubDisclaimer } from '@/components/landing/club-disclaimer'
@@ -9,6 +10,13 @@ import {
   INSTAGRAM_URL,
   INVOLVEMENT_CENTER_URL,
 } from '@/lib/constants'
+
+/** Cached so the footer stays in the static shell; it turns over within a day. */
+async function CopyrightYear() {
+  'use cache'
+  cacheLife('days')
+  return new Date().getFullYear()
+}
 
 export function Footer() {
   return (
@@ -180,7 +188,7 @@ export function Footer() {
         {/* Bottom */}
         <div className="mt-12 flex items-center justify-center border-t border-border pt-8">
           <p className="text-sm text-muted-foreground">
-            {new Date().getFullYear()} UNLV Mountain Club. All rights reserved.
+            <CopyrightYear /> UNLV Mountain Club. All rights reserved.
           </p>
         </div>
         <ClubDisclaimer />

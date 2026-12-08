@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { activities, steps, values } from '@/components/about/content'
 import { AboutPhoto, SectionHeading } from '@/components/about/feature-parts'
-import { MemberCTA } from '@/components/member-cta'
+import { ViewerMemberCTA } from '@/components/viewer-member-cta'
 import { aboutPhotos } from '@/lib/gallery/about-photos'
 
 export const metadata: Metadata = {
@@ -189,7 +189,7 @@ export default function AboutPage() {
             Become a member today for just $25/year and unlock access to all our
             trips, workshops, and community events.
           </p>
-          <MemberCTA
+          <ViewerMemberCTA
             variant="link"
             className="mt-7 inline-flex min-h-11 items-center gap-3 border border-(--editorial-highlight) px-5 py-3 text-sm font-medium text-(--editorial-highlight) hover:text-(--editorial-highlight) focus-visible:outline-2 focus-visible:outline-offset-4"
             icon={<ArrowRight aria-hidden="true" className="size-4" />}
