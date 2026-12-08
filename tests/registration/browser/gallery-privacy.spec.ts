@@ -78,8 +78,17 @@ test('private gallery bytes follow publication state', async ({
     ).toBeNull()
     const published = await request.get(href)
     expect(published.status()).toBe(200)
-    expect(published.headers()['cache-control']).toContain('no-store')
+    // Browsers may keep the bytes privately but must revalidate every view.
+    expect(published.headers()['cache-control']).toContain('private')
+    expect(published.headers()['cache-control']).toContain('no-cache')
     expect(await published.body()).toEqual(png)
+    const etag = published.headers().etag
+    expect(etag).toBeTruthy()
+    const revalidated = await request.get(href, {
+      headers: { 'if-none-match': etag },
+    })
+    expect(revalidated.status()).toBe(304)
+    expect(await revalidated.body()).toHaveLength(0)
     await page.goto('/gallery')
     await expect(
       page.getByRole('img', { name: 'Single pixel' }),
@@ -106,6 +115,12 @@ test('private gallery bytes follow publication state', async ({
       ).error,
     ).toBeNull()
     expect((await request.get(href)).status()).toBe(404)
+    // A cached copy cannot be revalidated once the photo is unpublished.
+    expect(
+      (
+        await request.get(href, { headers: { 'if-none-match': etag } })
+      ).status(),
+    ).toBe(404)
   } finally {
     await admin.from('gallery_photos').delete().eq('id', id)
     await bucket.remove([path])
