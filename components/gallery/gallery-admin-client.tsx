@@ -11,6 +11,7 @@ import {
   discardGalleryUpload,
   expirePublicGallery,
   removeGalleryPhoto,
+  updateGalleryPhoto,
 } from '@/lib/gallery/actions'
 import { galleryUploadExtension } from '@/lib/gallery/images'
 import type { GalleryPhotoRow } from '@/lib/gallery/queries'
@@ -129,17 +130,15 @@ export function GalleryAdminClient({
   const updatePublished = async (photo: AdminGalleryPhoto) => {
     setIsBusy(true)
     setMessage(null)
-    const supabase = createClient()
-    const { error } = await supabase
-      .from('gallery_photos')
-      .update({ is_published: !photo.is_published })
-      .eq('id', photo.id)
+    const result = await updateGalleryPhoto(photo.id, {
+      kind: 'publication',
+      published: !photo.is_published,
+    })
     setIsBusy(false)
-    if (error) {
-      setMessage(error.message)
+    if (!result.ok) {
+      setMessage(result.message)
       return
     }
-    await expirePublicGallery()
     router.refresh()
   }
 
@@ -163,12 +162,12 @@ export function GalleryAdminClient({
         .eq('id', swap.id),
     ])
     setIsBusy(false)
+    if (!currentResult.error || !swapResult.error) await expirePublicGallery()
     const error = currentResult.error ?? swapResult.error
     if (error) {
       setMessage(error.message)
       return
     }
-    await expirePublicGallery()
     router.refresh()
   }
 
@@ -289,24 +288,20 @@ function GalleryPhotoEditor({
 
     onBusyChange(true)
     onMessage(null)
-    const supabase = createClient()
-    const { error } = await supabase
-      .from('gallery_photos')
-      .update({
-        title,
-        alt_text: altText,
-        caption: caption || null,
-        trip_id: tripId || null,
-        taken_on: takenOn || null,
-      })
-      .eq('id', photo.id)
+    const result = await updateGalleryPhoto(photo.id, {
+      kind: 'metadata',
+      title,
+      altText,
+      caption: caption || null,
+      tripId: tripId || null,
+      takenOn: takenOn || null,
+    })
     onBusyChange(false)
-    if (error) {
-      onMessage(error.message)
+    if (!result.ok) {
+      onMessage(result.message)
       return
     }
     onMessage('Photo metadata saved.')
-    await expirePublicGallery()
     onSaved()
   }
 

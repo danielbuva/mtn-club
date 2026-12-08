@@ -9,10 +9,13 @@ import {
   password,
   status,
 } from '../../integration/auth-services.mjs'
+import { signIn } from './fixtures'
 
 test('private gallery bytes follow publication state', async ({
+  browser,
   page,
   request,
+  baseURL,
 }, testInfo) => {
   const owner = await createAccount()
   const bucket = admin.storage.from('club_gallery')
@@ -22,6 +25,7 @@ test('private gallery bytes follow publication state', async ({
     'base64',
   )
   const id = randomUUID()
+  const editorContext = await browser.newContext({ baseURL })
   try {
     const roles = await admin
       .from('admin_roles')
@@ -68,14 +72,17 @@ test('private gallery bytes follow publication state', async ({
 
     const href = `/api/gallery/${id}`
     expect((await request.get(href)).status()).toBe(404)
-    expect(
-      (
-        await admin
-          .from('gallery_photos')
-          .update({ is_published: true })
-          .eq('id', id)
-      ).error,
-    ).toBeNull()
+    await page.goto('/gallery')
+    await expect(page.getByRole('img', { name: 'Single pixel' })).toHaveCount(0)
+
+    await signIn(editorContext, owner)
+    const editor = await editorContext.newPage()
+    await editor.goto('/admin/gallery')
+    const entry = editor.locator('article').filter({
+      has: editor.locator(`#title-${id}`),
+    })
+    await entry.getByRole('button', { name: 'Publish', exact: true }).click()
+    await expect(entry.getByRole('button', { name: 'Unpublish' })).toBeVisible()
     const published = await request.get(href)
     expect(published.status()).toBe(200)
     // Browsers may keep the bytes privately but must revalidate every view.
@@ -89,7 +96,7 @@ test('private gallery bytes follow publication state', async ({
     })
     expect(revalidated.status()).toBe(304)
     expect(await revalidated.body()).toHaveLength(0)
-    await page.goto('/gallery')
+    await page.reload()
     await expect(
       page.getByRole('img', { name: 'Single pixel' }),
     ).toHaveAttribute('src', href)
@@ -106,14 +113,12 @@ test('private gallery bytes follow publication state', async ({
       .createSignedUrl(path, 60)
     expect(signed.data).toBeNull()
     expect(signed.error).toBeTruthy()
-    expect(
-      (
-        await admin
-          .from('gallery_photos')
-          .update({ is_published: false })
-          .eq('id', id)
-      ).error,
-    ).toBeNull()
+    await entry.getByRole('button', { name: 'Unpublish' }).click()
+    await expect(
+      entry.getByRole('button', { name: 'Publish', exact: true }),
+    ).toBeVisible()
+    await page.reload()
+    await expect(page.getByRole('img', { name: 'Single pixel' })).toHaveCount(0)
     expect((await request.get(href)).status()).toBe(404)
     // A cached copy cannot be revalidated once the photo is unpublished.
     expect(
@@ -121,7 +126,23 @@ test('private gallery bytes follow publication state', async ({
         await request.get(href, { headers: { 'if-none-match': etag } })
       ).status(),
     ).toBe(404)
+
+    await entry.getByRole('button', { name: 'Publish', exact: true }).click()
+    await expect(entry.getByRole('button', { name: 'Unpublish' })).toBeVisible()
+    const republished = await request.get(href)
+    expect(republished.status()).toBe(200)
+    const storedEtag = republished.headers().etag
+    expect(storedEtag).toBeTruthy()
+    expect((await bucket.remove([path])).error).toBeNull()
+    expect(
+      (
+        await request.get(href, {
+          headers: { 'if-none-match': storedEtag },
+        })
+      ).status(),
+    ).toBe(404)
   } finally {
+    await editorContext.close()
     await admin.from('gallery_photos').delete().eq('id', id)
     await bucket.remove([path])
     await admin.from('admin_user_roles').delete().eq('user_id', owner.id)

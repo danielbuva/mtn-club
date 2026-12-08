@@ -23,23 +23,24 @@ The `perf/instant-experience` branch measured every public, member, and officer 
 
 | Journey | `main` | Branch | Supabase calls per view |
 | --- | ---: | ---: | ---: |
-| Anonymous schedule | 84 ms | 19 ms | 3 → 0 |
+| Anonymous schedule | 84 ms | 18 ms | 3 → 0 |
 | Anonymous calendar | 59 ms | 14 ms | 3 → 0 |
-| Anonymous home, gallery, team, announcements | 24–30 ms | 6–10 ms | 1–2 → 0 |
-| Member calendar | 125 ms | 80 ms | 13 → 5 |
-| Member trip registration | 124 ms | 98 ms | 11 → 7 |
+| Anonymous gallery and team | 25–30 ms | 8–12 ms | 1 → 0 |
+| Anonymous noticeboard | 24 ms | 27 ms | 2 → 1 |
+| Member calendar | 125 ms | 84 ms | 13 → 5 |
+| Member trip registration | 124 ms | 104 ms | 11 → 7 |
 | Member My Trips | 112 ms | 90 ms | 10 → 6 |
-| Officer trip page | 153–179 ms | 106–110 ms | 30 → 20 |
-| Officer registration desk | 109–121 ms | 68–74 ms | 12 → 10 |
+| Officer trip page | 153 ms | 107 ms | 30 → 20 |
+| Officer registration desk | 109 ms | 72 ms | 12 → 10 |
 
 Every signed-in page now verifies the user once per request, down from two checks on protected pages. On a mobile load, `/about` dropped from 4.1 MB to 1.5 MB and `/gallery` from 6.4 MB to 1.1 MB.
 
 ## What changed
 
-- **Shared public content.** The schedule, calendar, announcements, gallery, roster, and home trips are read with the anonymous client and cached under `public:*` tags. Officer edits expire exactly the affected tag, so readers see their changes on the next request. Member-only data is never placed in a shared cache.
+- **Shared public content.** The schedule, calendar, announcement archive, gallery, roster, and home trips are read with the anonymous client and cached under `public:*` tags. Officer edits expire the affected tag. The active announcement uses one uncached RPC on the home and noticeboard pages so scheduled notices start and end on time.
 - **One auth check per request.** `getRequestUser` and `getViewer` are request-scoped, and the proxy reads the signed session claims instead of making a second network check. Pages still verify the user with Supabase Auth, so revoked sessions stop working immediately.
 - **Fewer waterfalls.** The trip page, membership page, and profile load their independent queries in parallel. Registration commands refresh the page only after a failure, because the server action already returns the updated page.
-- **Private photos.** Unpublished gallery photos still 404 at once. Browsers revalidate private photos with an ETag and get an empty 304 when nothing changed.
+- **Private photos.** Publishing and unpublishing expire the gallery list in the same server action. The image route checks publication and storage before returning an empty 304 for an unchanged object. Unpublished images return 404 to public visitors.
 - **Images.** The optimizer serves AVIF where supported and resizes the Involvement Center photos.
 
 ## Budgets and checks
@@ -57,7 +58,7 @@ pnpm perf:measure
 pnpm perf:budgets
 ```
 
-Start the proxy and the app in separate terminals. Budgets on SQL statements, Supabase calls, and auth checks are exact. Budgets on time and HTML size only catch large regressions. `measure-client.mjs`, `trace-navigation.mjs`, and `largest-responses.mjs` diagnose browser-side timing and page weight.
+Start the proxy and the app in separate terminals. Set `NEXT_PUBLIC_DISCORD_INVITE_URL` and `NEXT_PUBLIC_INSTAGRAM_URL` for the production build and server. Budgets on SQL statements, Supabase calls, and auth checks are exact. Budgets on time and HTML size only catch large regressions. `measure-client.mjs`, `trace-navigation.mjs`, and `largest-responses.mjs` diagnose browser-side timing and page weight.
 
 ## Measured and not adopted
 

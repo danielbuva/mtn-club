@@ -1,25 +1,20 @@
 import 'server-only'
 import { cacheLife, cacheTag } from 'next/cache'
+import { connection } from 'next/server'
 import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import { createPublicClient } from '@/lib/supabase/public'
 
-// Published announcements are public. They are cached for every visitor and
-// expired by the announcement editor. `minutes` lets scheduled start and end
-// times take effect within about a minute without a write.
-
+// The active notice can start or expire without a write. Read it at request
+// time so the database checks the current window on every render.
 export async function getActiveAnnouncement() {
-  'use cache'
-  cacheTag(PUBLIC_TAGS.announcements)
+  await connection()
   const { data, error } = await createPublicClient().rpc(
     'get_active_announcement',
   )
   if (error) {
     console.error('Unable to load homepage announcement:', error.code)
-    // Retry soon instead of hiding the announcement for minutes.
-    cacheLife('seconds')
     return null
   }
-  cacheLife('minutes')
   return data?.[0] ?? null
 }
 

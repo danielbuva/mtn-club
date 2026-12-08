@@ -13,10 +13,10 @@ const sharedPublic = { sql: 0, api: 0, auth: 0, totalMs: 60 }
 
 export const budgets = {
   anonymous: {
-    '/': { ...sharedPublic, kb: 140 },
+    '/': { ...sharedPublic, sql: 2, api: 1, kb: 140 },
     '/schedule': { ...sharedPublic, kb: 450 },
     '/calendar': { ...sharedPublic, kb: 320 },
-    '/announcements': { ...sharedPublic, kb: 120 },
+    '/announcements': { ...sharedPublic, sql: 2, api: 1, kb: 120 },
     '/gallery': { ...sharedPublic, kb: 280 },
     '/team': { ...sharedPublic, kb: 140 },
     '/about': { ...sharedPublic, kb: 170 },
@@ -28,7 +28,7 @@ export const budgets = {
   },
   // Signed-in pages verify the user once (auth 1) and share one viewer lookup.
   member: {
-    '/': { sql: 15, api: 5, auth: 1, totalMs: 180, kb: 140 },
+    '/': { sql: 15, api: 6, auth: 1, totalMs: 180, kb: 140 },
     '/trips': { sql: 23, api: 9, auth: 1, totalMs: 180, kb: 280 },
     '/trips/:trip': { sql: 37, api: 16, auth: 1, totalMs: 220, kb: 130 },
     '/trips/:trip/rsvp': { sql: 19, api: 7, auth: 1, totalMs: 220, kb: 80 },

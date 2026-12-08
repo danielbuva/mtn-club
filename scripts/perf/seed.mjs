@@ -6,7 +6,7 @@
 //   node scripts/perf/seed.mjs --clean  # remove perf data only
 import { execFileSync } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
-import { writeFileSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
 import { admin, password } from '../../tests/integration/auth-services.mjs'
 
 const PREFIX = 'perf-'
@@ -65,6 +65,7 @@ function clean() {
   delete from public.memberships where user_id in (select id from auth.users where email like '${PREFIX}%@example.test');
   delete from public.profiles where user_id in (select id from auth.users where email like '${PREFIX}%@example.test');
   delete from auth.identities where user_id in (select id from auth.users where email like '${PREFIX}%@example.test');
+  set local session_replication_role=origin;
   delete from auth.users where email like '${PREFIX}%@example.test';
   commit;`)
 }
@@ -81,8 +82,10 @@ async function account(label) {
   return { id: result.data.user.id, email }
 }
 
+const cleanOnly = process.argv.includes('--clean')
+if (!cleanOnly) mkdirSync('test-results', { recursive: true })
 clean()
-if (process.argv.includes('--clean')) {
+if (cleanOnly) {
   console.log('Removed synthetic performance data.')
   process.exit(0)
 }

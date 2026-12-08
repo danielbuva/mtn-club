@@ -27,8 +27,10 @@ export async function fetchPublishedGalleryPhotos(): Promise<PublishedGalleryRes
   'use cache'
   cacheTag(PUBLIC_TAGS.gallery)
   const result = await loadPublishedGalleryPhotos()
-  // Retry failures quickly; successful reads last until an edit expires them.
-  if (result.status === 'ok') cacheLife('days')
+  // The editor expires this tag immediately. Bound staleness for changes made
+  // outside the editor, such as a direct correction in Supabase.
+  if (result.status === 'ok')
+    cacheLife({ stale: 0, revalidate: 60, expire: 120 })
   else cacheLife('seconds')
   return result
 }
