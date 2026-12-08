@@ -1,11 +1,11 @@
 import { cacheTag } from 'next/cache'
-import { AUTH_CACHE_TAG } from '@/lib/auth/tags'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import { fetchPrimaryClubId } from '@/lib/clubs/queries'
 import { createPublicClient } from '@/lib/supabase/public'
 
 export async function getPrimaryClubIdCached(): Promise<string | null> {
   'use cache'
-  cacheTag(AUTH_CACHE_TAG)
+  cacheTag(PUBLIC_TAGS.trips)
   const supabase = createPublicClient()
   return fetchPrimaryClubId(supabase)
 }

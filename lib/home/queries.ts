@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { addMonths } from 'date-fns'
 import { cacheTag } from 'next/cache'
-import { AUTH_CACHE_TAG } from '@/lib/auth/tags'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import {
   fetchPublicTripsInRange,
   fetchTripsInRange,
@@ -48,7 +48,7 @@ export async function getHomeTripsPublicCached({
   monthsAhead = 6,
 }: HomeTripsOptions): Promise<CalendarTrip[]> {
   'use cache'
-  cacheTag(AUTH_CACHE_TAG)
+  cacheTag(PUBLIC_TAGS.trips)
   const supabase = createPublicClient()
   const range = resolveHomeRange(monthsAhead)
   const events = await fetchHomeTripsInRange(supabase, range, limit, true)

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from 'next'
-import { connection } from 'next/server'
 import { Suspense } from 'react'
 import {
   TripScheduleList,
@@ -7,8 +6,7 @@ import {
   TripScheduleUnavailable,
 } from '@/components/landing/trip-schedule-list'
 import { TripSchedulePage } from '@/components/landing/trip-schedule-page'
-import { getOfficialSchedule } from '@/lib/events/official-schedule'
-import { createPublicClient } from '@/lib/supabase/public'
+import { getOfficialScheduleCached } from '@/lib/events/official-schedule'
 
 export const metadata: Metadata = {
   alternates: { canonical: '/schedule' },
@@ -23,14 +21,12 @@ export const viewport: Viewport = {
 }
 
 async function TripScheduleContent() {
-  await connection()
-  try {
-    const trips = await getOfficialSchedule(createPublicClient())
-    return <TripScheduleList trips={trips} />
-  } catch (error) {
-    console.error('Official trip schedule unavailable.', error)
-    return <TripScheduleUnavailable />
-  }
+  const schedule = await getOfficialScheduleCached()
+  return schedule.ok ? (
+    <TripScheduleList trips={schedule.trips} />
+  ) : (
+    <TripScheduleUnavailable />
+  )
 }
 
 export default function Page() {

@@ -2,6 +2,8 @@
 
 import { z } from 'zod'
 import { getAdminContext } from '@/lib/admin/auth'
+import { expirePublicData } from '@/lib/cache/invalidate'
+import { PUBLIC_TAGS } from '@/lib/cache/public-tags'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 
@@ -61,5 +63,23 @@ export async function removeGalleryPhoto(
     if (removed.error) return { ok: false, message: failure }
   }
   const removed = await db.from('gallery_photos').delete().eq('id', id)
-  return removed.error ? { ok: false, message: failure } : { ok: true }
+  if (removed.error) return { ok: false, message: failure }
+  expirePublicData(PUBLIC_TAGS.gallery)
+  return { ok: true }
+}
+
+/**
+ * The gallery editor writes through the browser client, so it calls this after
+ * each successful change to expire the public gallery for every visitor.
+ * Only gallery editors may expire it.
+ */
+export async function expirePublicGallery(): Promise<void> {
+  const permissions = (await getAdminContext())?.permissions
+  if (
+    !permissions?.['gallery.create'] &&
+    !permissions?.['gallery.update'] &&
+    !permissions?.['gallery.delete']
+  )
+    return
+  expirePublicData(PUBLIC_TAGS.gallery)
 }

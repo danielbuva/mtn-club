@@ -7,7 +7,11 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Textarea } from '@/components/ui/textarea'
-import { discardGalleryUpload, removeGalleryPhoto } from '@/lib/gallery/actions'
+import {
+  discardGalleryUpload,
+  expirePublicGallery,
+  removeGalleryPhoto,
+} from '@/lib/gallery/actions'
 import { galleryUploadExtension } from '@/lib/gallery/images'
 import type { GalleryPhotoRow } from '@/lib/gallery/queries'
 import { createClient } from '@/lib/supabase/client'
@@ -135,6 +139,7 @@ export function GalleryAdminClient({
       setMessage(error.message)
       return
     }
+    await expirePublicGallery()
     router.refresh()
   }
 
@@ -163,6 +168,7 @@ export function GalleryAdminClient({
       setMessage(error.message)
       return
     }
+    await expirePublicGallery()
     router.refresh()
   }
 
@@ -300,6 +306,7 @@ function GalleryPhotoEditor({
       return
     }
     onMessage('Photo metadata saved.')
+    await expirePublicGallery()
     onSaved()
   }
 

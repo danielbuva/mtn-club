@@ -131,6 +131,8 @@ function galleryQuery(result, throws = false) {
     }).outputText,
   )(name => {
     if (name === '@/lib/gallery/images') return { galleryImageUrl }
+    if (name === 'next/cache') return { cacheLife() {}, cacheTag() {} }
+    if (name === '@/lib/cache/public-tags') return { PUBLIC_TAGS: {} }
     assert.equal(name, '@/lib/supabase/public')
     return {
       createPublicClient: () => {

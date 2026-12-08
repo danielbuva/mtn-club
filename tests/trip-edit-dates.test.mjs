@@ -82,6 +82,7 @@ const activityTags = await import('../lib/events/activity-tags.ts')
 function actionFixture({ allowed = true, saved = true } = {}) {
   const writes = []
   const revalidated = []
+  const expired = []
   const client = {
     auth: { getUser: async () => ({ data: { user: { id: 'admin' } } }) },
     async rpc(name, payload) {
@@ -123,6 +124,10 @@ function actionFixture({ allowed = true, saved = true } = {}) {
   }
   const actions = compile('../app/(reader)/trips/actions.ts', {
     'next/cache': { revalidatePath: path => revalidated.push(path) },
+    '@/lib/cache/invalidate': {
+      expirePublicData: (...tags) => expired.push(...tags),
+    },
+    '@/lib/cache/public-tags': { PUBLIC_TAGS: { trips: 'public:trips' } },
     'next/navigation': {
       redirect() {
         throw new Error('Unexpected redirect')
@@ -141,6 +146,7 @@ function actionFixture({ allowed = true, saved = true } = {}) {
     values,
     writes,
     revalidated,
+    expired,
   }
 }
 test('full save action sends timezone-correct instants without querying membership', async () => {
@@ -158,6 +164,8 @@ test('saving an event refreshes the official schedule, calendar, and event pages
   for (const path of ['/schedule', '/calendar', '/trips']) {
     assert.ok(f.revalidated.includes(path), `${path} was not refreshed`)
   }
+  // Cached public schedules and calendars are shared, so the edit expires them.
+  assert.deepEqual(f.expired, ['public:trips'])
 })
 test('date conflicts and permission failures cause no partial writes', async () => {
   const conflict = actionFixture()
@@ -174,6 +182,7 @@ test('invalid assignment payloads are rejected before the write command', async 
   await assert.rejects(f.save())
   assert.deepEqual(f.writes, [])
   assert.deepEqual(f.revalidated, [])
+  assert.deepEqual(f.expired, [])
 })
 test('a row hidden by access rules is not reported as saved', async () => {
   const f = actionFixture({ saved: false })
