@@ -44,7 +44,10 @@ export function useRegistrationCommand(tripId: string) {
         setFieldErrors(result.fieldErrors ?? {})
         onFailure?.()
       }
-      router.refresh()
+      // A successful command revalidates every page that shows registration
+      // state, and that revalidation already re-renders this page. Refresh
+      // only after a rejection, when the seat count or rules may have moved.
+      if (!result.ok) router.refresh()
       return result
     } catch {
       const message =
