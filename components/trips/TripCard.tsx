@@ -20,6 +20,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent } from '@/components/ui/card'
 import { getTripEdition } from '@/lib/editorial/editions'
+import { rememberPendingTrip } from '@/lib/trips/pending-trip'
 import type { TripListItem } from '@/lib/trips/types'
 
 const formatTripDate = (date: Date) =>
@@ -51,6 +52,10 @@ export function TripCard({ trip, viewMode = 'grid' }: TripCardProps) {
   const router = useRouter()
   const edition = getTripEdition(trip)
   const detailHref = trip.detailHref ?? `/trips/${trip.id}`
+  const openTrip = () => {
+    rememberPendingTrip(trip.id, trip.title)
+    router.push(detailHref)
+  }
   if (trip.status === 'cancelled') {
     return (
       <Card className="overflow-hidden rounded-none border-border shadow-none">
@@ -101,13 +106,13 @@ export function TripCard({ trip, viewMode = 'grid' }: TripCardProps) {
           !(event.target instanceof Element) ||
           !event.target.closest('a,button,input,select,[data-rsvp-controls]')
         )
-          router.push(detailHref)
+          openTrip()
       }}
       onKeyDown={event => {
         if (event.target !== event.currentTarget) return
         if (event.key === 'Enter' || event.key === ' ') {
           event.preventDefault()
-          router.push(detailHref)
+          openTrip()
         }
       }}
       role="link"

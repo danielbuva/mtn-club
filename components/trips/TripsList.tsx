@@ -1,7 +1,8 @@
 'use client'
 
 import { LayoutGrid, Rows3 } from 'lucide-react'
-import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { TripCard } from '@/components/trips/TripCard'
 import { Button } from '@/components/ui/button'
 import { useIsMobile } from '@/hooks/use-mobile'
@@ -15,8 +16,16 @@ type TripsListProps = {
 
 export function TripsList({ trips }: TripsListProps) {
   const [viewMode, setViewMode] = useState<ViewMode>('grid')
+  const router = useRouter()
   const isMobile = useIsMobile()
   const effectiveViewMode: ViewMode = isMobile ? 'list' : viewMode
+
+  // Cards navigate with the router instead of a <Link>, so nothing prefetches
+  // for them. Every trip shares one route shell, so warming one covers all.
+  const firstTripId = trips[0]?.id
+  useEffect(() => {
+    if (firstTripId) router.prefetch(`/trips/${firstTripId}`)
+  }, [firstTripId, router])
 
   return (
     <section className="space-y-4">

@@ -9,7 +9,6 @@ import {
   Users,
   X,
 } from 'lucide-react'
-import Link from 'next/link'
 import {
   CATEGORY_COLORS,
   type CalendarCategoryKey,
@@ -17,6 +16,7 @@ import {
   getTripCategories,
 } from '@/components/calendar/calendar-categories'
 import { TripCancellationNotice } from '@/components/trips/trip-cancellation-notice'
+import { TripLink } from '@/components/trips/trip-link'
 import { TripTitleText } from '@/components/trips/trip-title-text'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -150,10 +150,10 @@ export function TripDetailsDrawer({
 
             {
               <Button size="lg" className="w-full rounded-none gap-2" asChild>
-                <Link href={`/trips/${trip.id}`}>
+                <TripLink tripId={trip.id} title={trip.title}>
                   <MessageCircle className="size-4" aria-hidden="true" />
                   Go to trip page
-                </Link>
+                </TripLink>
               </Button>
             }
           </div>
