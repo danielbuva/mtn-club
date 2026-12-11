@@ -1,10 +1,10 @@
 import { signOutAction } from '@/app/actions/auth'
-import { Button } from '@/components/ui/button'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export function LogoutButton() {
   return (
     <form action={signOutAction}>
-      <Button type="submit">Logout</Button>
+      <SubmitButton>Logout</SubmitButton>
     </form>
   )
 }

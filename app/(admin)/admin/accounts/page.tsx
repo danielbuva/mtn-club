@@ -6,6 +6,7 @@ import { AdminPanelFallback } from '@/components/admin/admin-panel-fallback'
 import { AdminViewFrame } from '@/components/admin/admin-view-frame'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { SubmitButton } from '@/components/ui/submit-button'
 import { requireAdminCapability } from '@/lib/admin/auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { retryAccountDeletionAction } from './actions'
@@ -138,9 +139,9 @@ async function AdminAccountsPageContent({
                                 name="userId"
                                 value={user.user_id}
                               />
-                              <Button type="submit" size="sm" variant="outline">
+                              <SubmitButton size="sm" variant="outline">
                                 Retry cleanup
-                              </Button>
+                              </SubmitButton>
                             </form>
                           ) : null}
                         </div>

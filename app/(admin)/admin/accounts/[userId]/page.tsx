@@ -10,9 +10,9 @@ import { notFound } from 'next/navigation'
 import { AccountDeletionForm } from '@/components/admin/account-deletion-form'
 import { AdminPageHeader } from '@/components/admin/admin-page-header'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { SubmitButton } from '@/components/ui/submit-button'
 import { requireAdminCapability } from '@/lib/admin/auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import {
@@ -210,9 +210,9 @@ export default async function AdminAccountDetailPage({
               <form action={sendPasswordResetAction}>
                 <input type="hidden" name="userId" value={userId} />
                 <input type="hidden" name="email" value={user.email} />
-                <Button size="sm" variant="outline">
+                <SubmitButton size="sm" variant="outline">
                   <KeyRound className="size-4" /> Send password reset
-                </Button>
+                </SubmitButton>
               </form>
               <form
                 action={setAccountRestrictionAction}
@@ -234,9 +234,9 @@ export default async function AdminAccountDetailPage({
                   placeholder="Reason"
                   aria-label="Restriction reason"
                 />
-                <Button size="sm" variant="outline">
+                <SubmitButton size="sm" variant="outline">
                   <Ban className="size-4" /> Update
-                </Button>
+                </SubmitButton>
               </form>
             </div>
           ) : null}
@@ -297,9 +297,9 @@ export default async function AdminAccountDetailPage({
                   </option>
                 ))}
               </select>
-              <Button size="sm">
+              <SubmitButton size="sm">
                 <UserRoundCog className="size-4" /> Apply
-              </Button>
+              </SubmitButton>
             </form>
           ) : null}
           {context.isSuperAdmin && (
@@ -319,14 +319,14 @@ export default async function AdminAccountDetailPage({
                 name="operation"
                 value={isTargetSuperAdmin ? 'remove' : 'assign'}
               />
-              <Button
+              <SubmitButton
                 size="sm"
                 variant={isTargetSuperAdmin ? 'destructive' : 'outline'}
                 disabled={isTargetSuperAdmin && userId === context.userId}
               >
                 <ShieldCheck className="size-4" />
                 {isTargetSuperAdmin ? 'Remove Super Admin' : 'Make Super Admin'}
-              </Button>
+              </SubmitButton>
               {isTargetSuperAdmin && userId === context.userId ? (
                 <p className="mt-2 text-xs text-muted-foreground">
                   You cannot remove your own super-admin access.
@@ -389,9 +389,9 @@ export default async function AdminAccountDetailPage({
                   placeholder="Document why access is granted"
                 />
               </div>
-              <Button className="self-end" size="sm">
+              <SubmitButton className="self-end" size="sm">
                 <ShieldCheck className="size-4" /> Grant
-              </Button>
+              </SubmitButton>
             </form>
           ) : null}
         </section>

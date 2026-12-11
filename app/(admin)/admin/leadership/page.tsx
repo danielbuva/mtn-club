@@ -9,8 +9,8 @@ import {
   rosterLabelClass,
 } from '@/components/admin/leadership-styles'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SubmitButton } from '@/components/ui/submit-button'
 import { requireAdminCapability } from '@/lib/admin/auth'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { saveRosterEntryAction, setRoleCapabilityAction } from './actions'
@@ -167,9 +167,7 @@ async function AdminLeadershipPageContent() {
                   Show on public roster
                 </label>
                 {context.isSuperAdmin ? (
-                  <Button type="submit" size="sm">
-                    Save roster entry
-                  </Button>
+                  <SubmitButton size="sm">Save roster entry</SubmitButton>
                 ) : null}
               </form>
             </details>
@@ -237,9 +235,9 @@ async function AdminLeadershipPageContent() {
                   <input type="checkbox" name="isActive" defaultChecked /> Show
                   publicly
                 </label>
-                <Button size="sm" className="sm:col-span-2">
+                <SubmitButton size="sm" className="sm:col-span-2">
                   <UserRoundCheck className="size-4" /> Add leader
-                </Button>
+                </SubmitButton>
               </form>
             </details>
           ) : null}
@@ -301,9 +299,9 @@ async function AdminLeadershipPageContent() {
                           <option value="all">All</option>
                         </select>
                         {context.isSuperAdmin ? (
-                          <Button size="sm" variant="outline">
+                          <SubmitButton size="sm" variant="outline">
                             Save
-                          </Button>
+                          </SubmitButton>
                         ) : null}
                       </form>
                     )

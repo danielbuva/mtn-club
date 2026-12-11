@@ -9,6 +9,7 @@ import { TripLifecycleControls } from '@/components/trips/trip-lifecycle-control
 import { TripTitleText } from '@/components/trips/trip-title-text'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { SubmitButton } from '@/components/ui/submit-button'
 import { requireAdminCapability } from '@/lib/admin/auth'
 import { createClient } from '@/lib/supabase/server'
 import { purgeTestTripAction, setTripOfficialAction } from './actions'
@@ -202,9 +203,9 @@ async function AdminTripsPageContent({
                       name="isOfficial"
                       value={trip.is_official ? 'false' : 'true'}
                     />
-                    <Button size="sm" variant="ghost">
+                    <SubmitButton size="sm" variant="ghost">
                       Make {trip.is_official ? 'unofficial' : 'official'}
-                    </Button>
+                    </SubmitButton>
                   </form>
                 ) : null}
                 {canManageTrip('trips.delete', trip.id) ? (
@@ -220,9 +221,9 @@ async function AdminTripsPageContent({
                 /test/i.test(trip.title) ? (
                   <form action={purgeTestTripAction}>
                     <input type="hidden" name="tripId" value={trip.id} />
-                    <Button size="sm" variant="destructive">
+                    <SubmitButton size="sm" variant="destructive">
                       Purge test
-                    </Button>
+                    </SubmitButton>
                   </form>
                 ) : null}
               </div>
