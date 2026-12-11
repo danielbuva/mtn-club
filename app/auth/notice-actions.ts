@@ -9,7 +9,7 @@ import { createClient } from '@/lib/supabase/server'
 
 export async function consumeAuthArrival(localNotice: AuthNotice | null) {
   const flow = await readAuthFlow('arrival')
-  if (flow) await clearAuthFlow('arrival')
+  await clearAuthFlow('arrival')
   if (
     !flow &&
     !['signed-in', 'created', 'password-updated'].includes(localNotice ?? '')
