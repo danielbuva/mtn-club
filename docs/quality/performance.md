@@ -43,6 +43,19 @@ Every signed-in page now verifies the user once per request, down from two check
 - **Private photos.** Publishing and unpublishing expire the gallery list in the same server action. The image route checks publication and storage before returning an empty 304 for an unchanged object. Unpublished images return 404 to public visitors.
 - **Images.** The optimizer serves AVIF where supported and resizes the Involvement Center photos.
 
+## Opening a trip
+
+Trip links share one prefetched page shell, and the loading skeleton shows the title the reader tapped. Medians of seven runs on a throttled phone:
+
+| Navigation | Title before | Title after | Full page before | Full page after |
+| --- | ---: | ---: | ---: | ---: |
+| Member, trips list to trip | 427 ms | 102 ms | 440 ms | 153 ms |
+| Anonymous, trips list to trip | 155 ms | 101 ms | 171 ms | 156 ms |
+
+The trips list now prefetches the trip page's shell and scripts in the background after it loads.
+
+Page loads no longer send a background request to check for a sign-in message. They ask only when sign-in left one.
+
 ## Budgets and checks
 
 `tests/cache-isolation.test.mjs` runs with `pnpm test`. It fails if any `'use cache'` body reads cookies, headers, the signed-in client, or the viewer.
@@ -62,6 +75,6 @@ Start the proxy and the app in separate terminals. Set `NEXT_PUBLIC_DISCORD_INVI
 
 ## Measured and not adopted
 
-- **Prefetching trip cards on hover.** It sped up member navigation from the trips list (436 → 172 ms) but slowed anonymous navigation (164 → 379 ms). The prefetched skeleton commits immediately, and React keeps a revealed skeleton for at least 300 ms, which is longer than anonymous data takes. Prefetching on press was neutral.
-- **Trip page skeleton.** For members, trip content arrives about 360 ms after a click on a throttled phone, but the skeleton stays until about 540 ms for the same reason. Keeping the trips list visible with a pending state until the page is ready would remove that wait. This is a design decision and is not implemented.
+- **Partial Prefetching for the whole site.** It added 4–19 KB of gzipped HTML to each page load measured. Only the trip page opts in.
+- **Starting a member's calendar before the membership check.** It saved about 25 ms for full members but made extra database calls for signed-in visitors without a membership.
 - **Registration summaries.** `get_registration_summaries` costs about 19 ms for 60 upcoming trips and checks requirements trip by trip. Rewrite it as a set-based query only with realistic waiver and signature data, because it decides who may register.

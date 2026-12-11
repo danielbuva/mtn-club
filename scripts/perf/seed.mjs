@@ -103,11 +103,11 @@ const bulk = Array.from({ length: MEMBERS }, (_, i) => ({
   last: `Member${i % 37}`,
 }))
 sql(`begin;
-insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at,confirmation_token,recovery_token,email_change,email_change_token_new)
 values ${bulk
   .map(
     u =>
-      `('00000000-0000-0000-0000-000000000000','${u.id}','authenticated','authenticated',${lit(u.email)},'',now(),'{"provider":"email","providers":["email"]}','{}',now(),now())`,
+      `('00000000-0000-0000-0000-000000000000','${u.id}','authenticated','authenticated',${lit(u.email)},'',now(),'{"provider":"email","providers":["email"]}','{}',now(),now(),'','','','')`,
   )
   .join(',\n')};
 insert into public.profiles(user_id,display_name,first_name,last_name) values
