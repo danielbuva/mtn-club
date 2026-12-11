@@ -1,7 +1,7 @@
 import { CalendarClock, CircleDollarSign, MapPin, Mountain } from 'lucide-react'
 import type { ComponentProps } from 'react'
-import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { SubmitButton } from '@/components/ui/submit-button'
 import { cn } from '@/lib/utils'
 import { LoadingValue } from './loading/primitives'
 
@@ -166,9 +166,9 @@ export function SettingsForm({
       </section>
 
       {canUpdate ? (
-        <Button className="w-fit" type="submit" disabled={loading}>
+        <SubmitButton className="w-fit" disabled={loading}>
           Save settings
-        </Button>
+        </SubmitButton>
       ) : null}
     </form>
   )

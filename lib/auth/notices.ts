@@ -1,4 +1,5 @@
 const NOTICE_KEY = 'auth:notice'
+export const ARRIVAL_MARKER = 'mc-auth-arrival-pending'
 export type AuthNotice = 'signed-in' | 'created' | 'password-updated'
 export function finishAuthentication(returnTo: string, notice: AuthNotice) {
   try {
@@ -8,6 +9,12 @@ export function finishAuthentication(returnTo: string, notice: AuthNotice) {
   }
   // A new document guarantees Server Components read the newly written auth cookies.
   window.location.replace(returnTo)
+}
+/** Whether the server left a sign-in result for this page to announce. */
+export function hasPendingArrival(cookies: string): boolean {
+  return cookies
+    .split(';')
+    .some(cookie => cookie.trim().startsWith(`${ARRIVAL_MARKER}=`))
 }
 export function takeAuthNotice(): AuthNotice | null {
   try {

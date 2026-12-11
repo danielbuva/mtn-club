@@ -2,7 +2,7 @@
 import { useEffect, useRef } from 'react'
 import { toast } from 'sonner'
 import { consumeAuthArrival } from '@/app/auth/notice-actions'
-import { takeAuthNotice } from '@/lib/auth/notices'
+import { hasPendingArrival, takeAuthNotice } from '@/lib/auth/notices'
 import { providerLabel } from '@/lib/auth/sign-in-methods'
 
 export function AuthNotices() {
@@ -10,7 +10,10 @@ export function AuthNotices() {
   useEffect(() => {
     if (consumed.current) return
     consumed.current = true
-    consumeAuthArrival(takeAuthNotice())
+    const notice = takeAuthNotice()
+    // Almost every page load has nothing to announce; don't ask the server.
+    if (!notice && !hasPendingArrival(document.cookie)) return
+    consumeAuthArrival(notice)
       .then(arrival => {
         if (!arrival) return
         if (arrival.notice === 'cancelled' || arrival.notice === 'failed') {

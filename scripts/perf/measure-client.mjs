@@ -153,9 +153,16 @@ async function navigation(browser, cookies, from, link, heading) {
     { timeout: 20000, polling: 16 },
   )
   const ms = Date.now() - started
+  // The skeleton can already show the trip's title, so time the full page too.
+  await page.waitForFunction(
+    () => !document.querySelector('main[aria-busy="true"]'),
+    null,
+    { timeout: 20000, polling: 16 },
+  )
+  const fullMs = Date.now() - started
   clearInterval(poll)
   await context.close()
-  return { ms, sawSkeleton }
+  return { ms, fullMs, sawSkeleton }
 }
 
 const median = values => {
@@ -211,12 +218,13 @@ for (const persona of ['anonymous', 'member']) {
       persona,
       label,
       clickToContentMs: median(samples.map(s => s.ms)),
+      clickToFullMs: median(samples.map(s => s.fullMs)),
       skeletonShown: samples.filter(s => s.sawSkeleton).length,
       runs,
     }
     results.navigations.push(row)
     console.log(
-      `nav  ${persona.padEnd(9)} ${label.padEnd(16)} click->content ${String(row.clickToContentMs).padStart(5)}ms  skeleton ${row.skeletonShown}/${runs}`,
+      `nav  ${persona.padEnd(9)} ${label.padEnd(16)} click->title ${String(row.clickToContentMs).padStart(5)}ms  full ${String(row.clickToFullMs).padStart(5)}ms  skeleton ${row.skeletonShown}/${runs}`,
     )
   }
 }

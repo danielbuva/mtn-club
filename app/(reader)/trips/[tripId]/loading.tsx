@@ -1,6 +1,18 @@
+import { Suspense } from 'react'
+import { PendingTripTitle } from '@/components/trips/detail/pending-trip-title'
+
 const factKeys = ['when', 'where', 'spots', 'signups'] as const
 const sectionKeys = ['overview', 'logistics'] as const
 const lineKeys = ['a', 'b', 'c'] as const
+
+function TitlePlaceholder() {
+  return (
+    <div className="space-y-2">
+      <div className="h-10 w-full max-w-2xl animate-pulse bg-muted md:h-14" />
+      <div className="h-10 w-3/5 max-w-xl animate-pulse bg-muted md:h-14" />
+    </div>
+  )
+}
 
 export default function TripDetailLoading() {
   return (
@@ -10,11 +22,12 @@ export default function TripDetailLoading() {
     >
       <span className="sr-only">Loading trip</span>
       <div className="space-y-5">
-        <div className="h-4 w-64 animate-pulse bg-muted" />
-        <div className="space-y-2">
-          <div className="h-10 w-full max-w-2xl animate-pulse bg-muted md:h-14" />
-          <div className="h-10 w-3/5 max-w-xl animate-pulse bg-muted md:h-14" />
+        <div className="flex h-8 items-center">
+          <div className="h-4 w-64 animate-pulse bg-muted" />
         </div>
+        <Suspense fallback={<TitlePlaceholder />}>
+          <PendingTripTitle fallback={<TitlePlaceholder />} />
+        </Suspense>
         <div className="flex items-center gap-3">
           <div className="size-8 animate-pulse bg-muted" />
           <div className="h-4 w-48 animate-pulse bg-muted" />

@@ -1,8 +1,8 @@
 import { ArrowRight } from 'lucide-react'
-import Link from 'next/link'
 import { ExpeditionPoster } from '@/components/editorial/expedition-poster'
 import { TripCancellationNotice } from '@/components/trips/trip-cancellation-notice'
 import { getCalendarTripEdition } from '@/components/trips/trip-edition-mark'
+import { TripLink } from '@/components/trips/trip-link'
 import { TripTitleText } from '@/components/trips/trip-title-text'
 import { formatScheduleDate } from '@/lib/events/schedule'
 import type { CalendarTrip } from '@/lib/events/types'
@@ -25,9 +25,10 @@ export function TripScheduleList({ trips }: { trips: CalendarTrip[] }) {
       {trips.map(trip => {
         const edition = getCalendarTripEdition(trip)
         return (
-          <Link
+          <TripLink
             key={trip.id}
-            href={`/trips/${trip.id}`}
+            tripId={trip.id}
+            title={trip.title}
             className={cn(
               'group bg-[#211D18] p-5 outline outline-1 -outline-offset-1 outline-[#F8F1DF]/15 motion-safe:transition hover:bg-[#2A241E] focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#FFECA2]',
               edition?.level === 'special' && 'sm:col-span-2',
@@ -83,7 +84,7 @@ export function TripScheduleList({ trips }: { trips: CalendarTrip[] }) {
                 ? `Led by ${trip.hosts.map(host => `${host.name} — ${host.title}`).join('; ')}`
                 : 'Trip leaders will be announced.'}
             </p>
-          </Link>
+          </TripLink>
         )
       })}
     </div>

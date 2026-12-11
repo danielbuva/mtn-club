@@ -8,7 +8,7 @@ import {
 } from 'lucide-react'
 import { confirmGuardianConsentAction } from '@/app/(admin)/admin/membership/actions'
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import { SubmitButton } from '@/components/ui/submit-button'
 import type {
   MembershipQueueApplication,
   MembershipQueuePayment,
@@ -205,9 +205,9 @@ export function MembershipReviewPanel({
                       name="applicantId"
                       value={application.user_id}
                     />
-                    <Button size="sm" variant="outline">
+                    <SubmitButton size="sm" variant="outline">
                       Confirm paper guardian consent
-                    </Button>
+                    </SubmitButton>
                   </form>
                 ) : null}
                 {application.guardian_consent === 'pending' &&

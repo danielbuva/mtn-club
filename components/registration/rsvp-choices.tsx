@@ -93,6 +93,8 @@ export function RsvpChoices({
       !snapshot ||
       !snapshot.authenticated ||
       busy ||
+      // Closing after a failed load must not erase an existing RSVP.
+      loadError ||
       !['maybe', 'cancelled'].includes(displayState ?? '')
     ) {
       collapse()

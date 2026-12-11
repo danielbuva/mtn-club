@@ -1,6 +1,7 @@
 'use server'
+import { cookies } from 'next/headers'
 import { clearAuthFlow, readAuthFlow } from '@/lib/auth/flow-cookies'
-import type { AuthNotice } from '@/lib/auth/notices'
+import { ARRIVAL_MARKER, type AuthNotice } from '@/lib/auth/notices'
 import {
   connectedOAuthProviders,
   parseOAuthProvider,
@@ -9,7 +10,9 @@ import { createClient } from '@/lib/supabase/server'
 
 export async function consumeAuthArrival(localNotice: AuthNotice | null) {
   const flow = await readAuthFlow('arrival')
-  if (flow) await clearAuthFlow('arrival')
+  // Writing cookies re-renders the page, so clear only what is there.
+  if (flow || (await cookies()).has(ARRIVAL_MARKER))
+    await clearAuthFlow('arrival')
   if (
     !flow &&
     !['signed-in', 'created', 'password-updated'].includes(localNotice ?? '')

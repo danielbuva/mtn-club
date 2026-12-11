@@ -3,7 +3,7 @@ import {
   confirmGuardianConsentAction,
   confirmMembershipApplicationAction,
 } from '@/app/(admin)/admin/membership/actions'
-import { Button } from '@/components/ui/button'
+import { SubmitButton } from '@/components/ui/submit-button'
 
 export type MembershipApplicationReviewItem = {
   userId: string
@@ -154,9 +154,9 @@ export function MembershipApplicationsDashboard({
                             name="applicantId"
                             value={item.userId}
                           />
-                          <Button type="submit" size="sm" variant="outline">
+                          <SubmitButton size="sm" variant="outline">
                             Confirm guardian consent
-                          </Button>
+                          </SubmitButton>
                         </form>
                       )}
                     <form action={confirmMembershipApplicationAction}>
@@ -165,9 +165,9 @@ export function MembershipApplicationsDashboard({
                         name="applicantId"
                         value={item.userId}
                       />
-                      <Button type="submit" size="sm" disabled={!canConfirm}>
+                      <SubmitButton size="sm" disabled={!canConfirm}>
                         Confirm as member
-                      </Button>
+                      </SubmitButton>
                     </form>
                     {!canConfirm && (
                       <p className="flex items-center gap-2 text-xs text-muted-foreground">

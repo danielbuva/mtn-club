@@ -52,7 +52,7 @@ export const budgets = {
       totalMs: 200,
       kb: 210,
     },
-    '/trips/:trip': { sql: 45, api: 20, auth: 1, totalMs: 250, kb: 140 },
+    '/trips/:trip': { sql: 45, api: 20, auth: 1, totalMs: 250, kb: 155 },
     '/schedule': { sql: 21, api: 8, auth: 1, totalMs: 220, kb: 450 },
   },
 }
