@@ -10,8 +10,6 @@ import { useRegistrationCommand } from '@/lib/registration/use-registration-comm
 import { cn } from '@/lib/utils'
 import { SignupDialog } from './signup-dialog'
 
-type RsvpChoice = 'going' | 'maybe' | 'not_going'
-
 export function RsvpChoices({
   tripId,
   state,
@@ -32,10 +30,6 @@ export function RsvpChoices({
   const [loadError, setLoadError] = useState('')
   const [loading, startLoading] = useTransition()
   const { run, pending, message } = useRegistrationCommand(tripId)
-  const snapshotRequest = useRef<Promise<TripRegistrationSnapshot> | null>(null)
-  // Mirrors `queued` so a pending choice can see that it was dropped.
-  const queuedRef = useRef<RsvpChoice | null>(null)
-  const [queued, setQueued] = useState<RsvpChoice | null>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   const id = useId()
   const router = useRouter()
@@ -52,41 +46,28 @@ export function RsvpChoices({
     setExpanded(true)
     onExpandedChange?.(true)
     setLoadError('')
-    const request = loadRsvpChoicesAction(tripId)
-    snapshotRequest.current = request
     startLoading(async () => {
       try {
-        setSnapshot(await request)
+        setSnapshot(await loadRsvpChoicesAction(tripId))
       } catch {
         setLoadError('Couldn’t load RSVP options. Close and try again.')
       }
     })
   }
   const collapse = () => {
-    queuedRef.current = null
-    setQueued(null)
     setExpanded(false)
     onExpandedChange?.(false)
     requestAnimationFrame(() => trigger.current?.focus())
   }
-  const choose = async (choice: RsvpChoice) => {
-    // The trip's current revision may still be loading. Hold the choice until
-    // it arrives instead of making the reader wait to tap; closing drops it.
-    queuedRef.current = choice
-    setQueued(choice)
-    const current = await snapshotRequest.current?.catch(() => null)
-    if (queuedRef.current !== choice) return
-    queuedRef.current = null
-    setQueued(null)
-    if (!current) return
-    if (!current.authenticated) {
+  const choose = (choice: 'going' | 'maybe' | 'not_going') => {
+    if (!snapshot) return
+    if (!snapshot.authenticated) {
       router.push(
         `/auth/login?returnTo=${encodeURIComponent(`/trips/${tripId}/rsvp`)}`,
       )
       return
     }
     if (choice === 'going') {
-      setSnapshot(current)
       setExpanded(false)
       onExpandedChange?.(false)
       setDialogOpen(true)
@@ -98,11 +79,11 @@ export function RsvpChoices({
     run(
       {
         command: choice === 'maybe' ? 'set_maybe' : 'set_not_going',
-        expectedRevision: current.revision,
+        expectedRevision: snapshot.revision,
         data: {},
       },
-      saved => {
-        setSnapshot(saved)
+      current => {
+        setSnapshot(current)
       },
       () => setOptimisticState(previousState),
     )
@@ -112,6 +93,8 @@ export function RsvpChoices({
       !snapshot ||
       !snapshot.authenticated ||
       busy ||
+      // Closing after a failed load must not erase an existing RSVP.
+      loadError ||
       !['maybe', 'cancelled'].includes(displayState ?? '')
     ) {
       collapse()
@@ -138,17 +121,15 @@ export function RsvpChoices({
           <fieldset
             id={id}
             className="flex min-w-0 flex-1 items-center gap-1"
-            disabled={pending || queued !== null || loadError !== ''}
-            aria-busy={busy || queued !== null}
+            disabled={busy || !snapshot}
+            aria-busy={busy}
           >
             <legend className="sr-only">Your RSVP</legend>
             <Button
               type="button"
               variant="outline"
               className="h-8 flex-1 px-2 text-xs"
-              aria-pressed={
-                queued ? queued === 'not_going' : displayState === 'cancelled'
-              }
+              aria-pressed={displayState === 'cancelled'}
               onClick={() => choose('not_going')}
             >
               Not going
@@ -157,9 +138,7 @@ export function RsvpChoices({
               type="button"
               variant="outline"
               className="h-8 flex-1 px-2 text-xs"
-              aria-pressed={
-                queued ? queued === 'maybe' : displayState === 'maybe'
-              }
+              aria-pressed={displayState === 'maybe'}
               onClick={() => choose('maybe')}
             >
               Maybe
