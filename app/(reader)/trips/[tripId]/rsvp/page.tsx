@@ -23,9 +23,16 @@ async function RegistrationContent({
     redirect(
       `/auth/login?returnTo=${encodeURIComponent(`/trips/${tripId}/rsvp`)}`,
     )
-  if (await needsProfileName(db, user))
-    redirect(completeProfileHref(`/trips/${tripId}/rsvp`))
-  const snapshot = await getRegistration(tripId)
+  // Load both together; a missing name still redirects before the form or a
+  // registration error is shown.
+  const [nameMissing, registration] = await Promise.allSettled([
+    needsProfileName(db, user),
+    getRegistration(tripId),
+  ])
+  if (nameMissing.status === 'rejected') throw nameMissing.reason
+  if (nameMissing.value) redirect(completeProfileHref(`/trips/${tripId}/rsvp`))
+  if (registration.status === 'rejected') throw registration.reason
+  const snapshot = registration.value
   return (
     <div className="space-y-10">
       {snapshot.ageAdult === false &&

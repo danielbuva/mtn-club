@@ -269,6 +269,9 @@ test('register, waitlist, organizer offer, and acceptance through real sessions'
     bottomControls.getByRole('button', { name: 'Going', exact: true }),
   ).toBeEnabled()
   await expect(
+    bottomControls.getByRole('group', { name: 'Your RSVP', exact: true }),
+  ).toHaveAttribute('aria-busy', 'false')
+  await expect(
     bottomControls.getByRole('button', { name: '← back', exact: true }),
   ).toHaveCount(0)
   expect(
@@ -311,12 +314,35 @@ test('register, waitlist, organizer offer, and acceptance through real sessions'
   await expect(
     bottomControls.getByRole('button', { name: '← back', exact: true }),
   ).toBeVisible()
+  // A choice made before the options load is held, and closing drops it.
+  let posts = 0
+  await member.route('**/trips/**', async route => {
+    if (route.request().method() === 'POST') {
+      posts += 1
+      await new Promise(resolve => setTimeout(resolve, 1500))
+    }
+    await route.continue()
+  })
   await bottomControls
     .getByRole('button', { name: 'RSVP', exact: true })
     .click()
   await bottomControls
     .getByRole('button', { name: 'Not going', exact: true })
     .click()
+  await closeOptions.click()
+  await expect(
+    bottomControls.getByRole('button', { name: 'RSVP', exact: true }),
+  ).toBeEnabled()
+  expect(posts).toBe(1)
+  // Left open, the held choice is sent once the options arrive.
+  await bottomControls
+    .getByRole('button', { name: 'RSVP', exact: true })
+    .click()
+  await bottomControls
+    .getByRole('button', { name: 'Not going', exact: true })
+    .click()
+  await expect.poll(() => posts).toBe(3)
+  await member.unrouteAll({ behavior: 'wait' })
   await expect(
     bottomControls.getByRole('button', { name: '← back', exact: true }),
   ).toBeVisible()
