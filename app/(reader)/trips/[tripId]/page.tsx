@@ -1,4 +1,5 @@
 import { notFound, redirect } from 'next/navigation'
+import { connection } from 'next/server'
 import { Suspense } from 'react'
 import { GuardianTripNotice } from '@/components/guardian/guardian-trip-notice'
 import { TripDetailEditor } from '@/components/trips/detail/TripDetailEditor'
@@ -17,6 +18,10 @@ import { getRegistration, getRoster } from '@/lib/registration/server'
 import { createAdminClient } from '@/lib/supabase/admin'
 import { createClient } from '@/lib/supabase/server'
 import type { TripActivityType, TripDetail } from '@/lib/trips/types'
+
+// Every link to a trip shares one prefetched shell. Set here rather than for
+// the whole site, because it adds to the HTML of each page that opts in.
+export const prefetch = 'partial'
 
 const resolveActivityType = (activityTags: string[]): TripActivityType => {
   const normalizedTags = activityTags.map(tag => tag.toLowerCase())
@@ -254,6 +259,8 @@ export default async function TripDetailPage({
   params: Promise<{ tripId: string }>
   searchParams: Promise<{ edit?: string; returnTo?: string }>
 }) {
+  // Everything below is per request; the shared shell ends at loading.tsx.
+  await connection()
   const { tripId } = await params
   const { edit, returnTo } = await searchParams
   const isEditMode = edit === '1'

@@ -30,8 +30,8 @@ const nextConfig: NextConfig = {
       ],
     },
   },
-  // Links prefetch one shared shell per route instead of a copy per URL.
-  partialPrefetching: true,
+  // Preserve the existing Cache Components behavior during the 16.4 upgrade.
+  partialPrefetching: false,
   allowedDevOrigins: ['mtnclub.local'],
   async headers() {
     // Custom-domain previews need this too; hosting defaults may only cover

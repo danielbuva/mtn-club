@@ -22,7 +22,9 @@ export default function TripDetailLoading() {
     >
       <span className="sr-only">Loading trip</span>
       <div className="space-y-5">
-        <div className="h-4 w-64 animate-pulse bg-muted" />
+        <div className="flex h-8 items-center">
+          <div className="h-4 w-64 animate-pulse bg-muted" />
+        </div>
         <Suspense fallback={<TitlePlaceholder />}>
           <PendingTripTitle fallback={<TitlePlaceholder />} />
         </Suspense>
